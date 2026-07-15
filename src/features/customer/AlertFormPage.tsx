@@ -16,7 +16,6 @@ export function AlertFormPage({ mode }: AlertFormPageProps) {
   const { state, isLoading, error, pendingAction, actions, refresh } = useRewardWatch()
   const [submitError, setSubmitError] = useState<string | null>(null)
 
-  if (isLoading || !state) return <AppLoader label="Loading alert form" />
   if (error) {
     return (
       <section className="route-error" role="alert">
@@ -26,6 +25,7 @@ export function AlertFormPage({ mode }: AlertFormPageProps) {
       </section>
     )
   }
+  if (isLoading || !state) return <AppLoader label="Loading alert form" />
 
   const existing = mode === 'edit'
     ? state.alerts.find(({ id }) => id === params.alertId)

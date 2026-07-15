@@ -4,6 +4,7 @@ import {
 } from '@vaad1st/component.atom.button'
 import { ModalComponent } from '@vaad1st/component.molecule.modal'
 import '@vaad1st/component.molecule.modal/dist/index.css'
+import { useId } from 'react'
 
 interface ConfirmDialogProps {
   isOpen: boolean
@@ -22,7 +23,7 @@ export function ConfirmDialog({
   onClose,
   onConfirm,
 }: ConfirmDialogProps) {
-  const titleId = 'confirm-dialog-title'
+  const titleId = useId()
 
   return (
     <ModalComponent

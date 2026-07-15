@@ -16,7 +16,6 @@ export function NotificationPage() {
   const { notificationId } = useParams({ strict: false }) as { notificationId: string }
   const { state, isLoading, error, refresh } = useRewardWatch()
 
-  if (isLoading || !state) return <AppLoader label="Loading notification" />
   if (error) {
     return (
       <section className="route-error" role="alert">
@@ -26,6 +25,7 @@ export function NotificationPage() {
       </section>
     )
   }
+  if (isLoading || !state) return <AppLoader label="Loading notification" />
 
   const notification = state.notifications.find(({ id }) => id === notificationId)
   const alert = notification

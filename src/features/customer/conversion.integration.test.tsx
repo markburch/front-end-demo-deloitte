@@ -97,3 +97,20 @@ test('converts an exact match through notification into one idempotent booking',
     expect(finalMetrics.revenue).toBe(initialMetrics.revenue + 410 + 35 + 95)
   })
 })
+
+test('uses the notification relationship when a booking alert query is stale', async () => {
+  const repository = createRewardWatchRepository(createMemoryStorage(), { delayMs: 0 })
+  const state = await repository.getSnapshot()
+  const notification = state.notifications.find(({ id }) => id === 'notification-1')!
+  const staleLink = notification.deepLink.replace(
+    'alertId=alert-match-found-1',
+    'alertId=not-the-notification-alert',
+  )
+  const router = createAppRouter({
+    repository,
+    history: createMemoryHistory({ initialEntries: [staleLink] }),
+  })
+  render(<RouterProvider router={router} />)
+
+  expect(await screen.findByRole('heading', { name: /complete your reward booking/i })).toBeInTheDocument()
+})

@@ -54,7 +54,8 @@ describe('alert CRUD journey', () => {
     fireEvent.click(screen.getByRole('button', { name: /create alert/i }))
 
     expect(screen.getByTestId('tailfin-loader-alert-form')).toBeInTheDocument()
-    expect(await screen.findByRole('heading', { name: /your watch is live/i })).toBeInTheDocument()
+    const confirmationHeading = await screen.findByRole('heading', { name: /your watch is live/i })
+    expect(confirmationHeading).toHaveFocus()
     expect(screen.getByText(/lhr to mco/i)).toBeInTheDocument()
     expect(screen.getByText(/upper class/i)).toBeInTheDocument()
     expect(screen.getByText(/4 seats/i)).toBeInTheDocument()
@@ -77,12 +78,14 @@ describe('alert CRUD journey', () => {
     fireEvent.click(screen.getByRole('button', { name: /save changes/i }))
 
     expect(await screen.findByText(/alert updated/i)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /london to new york/i })).toHaveFocus()
     expect(screen.getByText(/3 seats/i)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /cancel alert/i }))
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /^cancel alert$/i }))
     expect(screen.getByTestId('tailfin-loader-alert-action')).toBeInTheDocument()
 
     await waitFor(() => expect(screen.getByText('Cancelled')).toBeInTheDocument())
+    expect(screen.getByRole('status')).toHaveTextContent(/alert status: cancelled/i)
     expect((await repository.getSnapshot()).alerts.find(({ id }) => id === 'alert-watch-1')?.status).toBe('Cancelled')
 
     fireEvent.click(screen.getByRole('button', { name: /permanently delete/i }))

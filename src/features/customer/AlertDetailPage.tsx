@@ -7,7 +7,7 @@ import { AlertComponent, AlertStatus } from '@vaad1st/component.molecule.alert'
 import '@vaad1st/component.molecule.alert/dist/index.css'
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { format, parseISO } from 'date-fns'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { AppLoader } from '../../components/AppLoader'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
@@ -24,8 +24,14 @@ export function AlertDetailPage() {
   const { state, isLoading, error, pendingAction, actions, refresh } = useRewardWatch()
   const [dialog, setDialog] = useState<'cancel' | 'delete' | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
+  const headingRef = useRef<HTMLHeadingElement>(null)
 
-  if (isLoading || !state) return <AppLoader label="Loading alert details" />
+  useEffect(() => {
+    if (!isLoading && (search.created || search.updated)) {
+      headingRef.current?.focus()
+    }
+  }, [isLoading, search.created, search.updated])
+
   if (error) {
     return (
       <section className="route-error" role="alert">
@@ -35,6 +41,7 @@ export function AlertDetailPage() {
       </section>
     )
   }
+  if (isLoading || !state) return <AppLoader label="Loading alert details" />
 
   const alert = state.alerts.find(({ id }) => id === alertId)
   if (!alert) return <AlertNotFound />
@@ -70,13 +77,13 @@ export function AlertDetailPage() {
       {search.created ? (
         <div className="creation-confirmation">
           <p>Alert created</p>
-          <h1>Your watch is live</h1>
+          <h1 ref={headingRef} tabIndex={-1}>Your watch is live</h1>
           <p>We’ll check your chosen route and send a service notification when a match appears.</p>
         </div>
       ) : (
         <>
           <p className="page-eyebrow">Your reward seat alert</p>
-          <h1>{title}</h1>
+          <h1 ref={headingRef} tabIndex={search.updated ? -1 : undefined}>{title}</h1>
         </>
       )}
       {search.created ? <h2 className="alert-detail__route">{title}</h2> : null}
@@ -95,6 +102,9 @@ export function AlertDetailPage() {
         <StatusBadge status={alert.status} />
         <span>Created {format(parseISO(alert.createdAt), 'd MMM yyyy')}</span>
       </div>
+      <p className="sr-only" role="status" aria-live="polite">
+        Alert status: {alert.status}
+      </p>
 
       <dl className="settings-grid">
         <Setting label="Route" value={`${alert.origin} to ${alert.destination}`} />

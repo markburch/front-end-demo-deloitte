@@ -27,7 +27,6 @@ export function BookingPage() {
   const [addBag, setAddBag] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
 
-  if (isLoading || !state) return <AppLoader label="Loading reward booking" />
   if (error) {
     return (
       <section className="route-error" role="alert">
@@ -37,9 +36,12 @@ export function BookingPage() {
       </section>
     )
   }
+  if (isLoading || !state) return <AppLoader label="Loading reward booking" />
 
   const notification = state.notifications.find(({ id }) => id === search.notificationId)
-  const alert = state.alerts.find(({ id }) => id === search.alertId)
+  const alert = notification
+    ? state.alerts.find(({ id }) => id === notification.alertId)
+    : undefined
   const match = notification
     ? state.matches.find(({ id }) => id === notification.matchId)
     : undefined
