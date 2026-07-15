@@ -2,4 +2,6 @@
 .worktrees/
 node_modules/
 dist/
+.yarn/install-state.gz
+*.tsbuildinfo
 .DS_Store

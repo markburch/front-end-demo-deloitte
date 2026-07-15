@@ -1,0 +1,52 @@
+{
+  "name": "reward-seat-watch",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "yarn@4.15.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check-types": "tsc -b --pretty false",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@tanstack/react-router": "^1.132.47",
+    "@vaad1st/component.atom.badge": "7.5.14",
+    "@vaad1st/component.atom.button": "6.5.14",
+    "@vaad1st/component.atom.checkbox": "8.5.15",
+    "@vaad1st/component.atom.radio": "7.5.15",
+    "@vaad1st/component.atom.select-field": "5.5.15",
+    "@vaad1st/component.atom.tailfin-loader": "1.8.6",
+    "@vaad1st/component.atom.text-field": "6.6.8",
+    "@vaad1st/component.atom.typography": "6.5.12",
+    "@vaad1st/component.layout.container": "5.5.12",
+    "@vaad1st/component.molecule.alert": "6.5.14",
+    "@vaad1st/component.molecule.modal": "6.5.14",
+    "@vaad1st/shared.design-tokens": "5.8.1",
+    "@vaad1st/shared.theming": "7.5.12",
+    "date-fns": "^4.1.0",
+    "react": "19.1.2",
+    "react-dom": "19.1.2",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.2.0",
+    "@types/node": "^22.13.9",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "jsdom": "^26.0.0",
+    "sass-embedded": "^1.80.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.1.0",
+    "vitest": "^3.1.4"
+  }
+}
