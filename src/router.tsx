@@ -6,6 +6,8 @@ import {
 } from '@tanstack/react-router'
 
 import { AppProvider } from './app/AppProvider'
+import { AlertsPage } from './features/customer/AlertsPage'
+import { CustomerShell } from './features/customer/CustomerShell'
 
 function RootLayout() {
   return (
@@ -15,13 +17,11 @@ function RootLayout() {
   )
 }
 
-function CustomerPlaceholder() {
+function CustomerRoute() {
   return (
-    <main className="route-placeholder route-placeholder--customer">
-      <p className="route-placeholder__eyebrow">Flying Club</p>
-      <h1>Reward Seat Watch</h1>
-      <p>Your reward flight alerts will appear here.</p>
-    </main>
+    <CustomerShell>
+      <AlertsPage />
+    </CustomerShell>
   )
 }
 
@@ -40,7 +40,7 @@ const rootRoute = createRootRoute({ component: RootLayout })
 const customerRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
-  component: CustomerPlaceholder,
+  component: CustomerRoute,
 })
 
 const businessRoute = createRoute({
