@@ -15,6 +15,7 @@ import { StatusBadge } from '../../components/StatusBadge'
 import type { RewardAlert } from '../../domain/types'
 import { useRewardWatch } from '../../repository/RewardWatchContext'
 import { AlertNotFound } from './AlertFormPage'
+import { MatchSimulator } from './MatchSimulator'
 
 export function AlertDetailPage() {
   const navigate = useNavigate()
@@ -114,6 +115,17 @@ export function AlertDetailPage() {
         <Setting label="Notifications" value={notificationText(alert)} />
         <Setting label="Privacy" value={`Marketing offers ${alert.marketingConsent ? 'on' : 'off'}`} />
       </dl>
+
+      {alert.status === 'Watching' ? (
+        <MatchSimulator
+          alert={alert}
+          airports={state.airports}
+          onMatched={({ notification }) => void navigate({
+            to: '/notification/$notificationId',
+            params: { notificationId: notification.id },
+          })}
+        />
+      ) : null}
 
       <div className="detail-actions" aria-live="polite">
         {alert.status === 'Watching' ? (

@@ -7,11 +7,15 @@ import {
 } from '@tanstack/react-router'
 
 import { AppProvider } from './app/AppProvider'
+import { parseBookingSearch } from './domain/bookingSearch'
+import type { BookingSearch } from './domain/bookingSearch'
 import type { RewardWatchRepository } from './domain/types'
 import { AlertDetailPage } from './features/customer/AlertDetailPage'
 import { AlertFormPage } from './features/customer/AlertFormPage'
 import { AlertsPage } from './features/customer/AlertsPage'
+import { BookingPage } from './features/customer/BookingPage'
 import { CustomerShell } from './features/customer/CustomerShell'
+import { NotificationPage } from './features/customer/NotificationPage'
 
 function CustomerRoute() {
   return (
@@ -72,6 +76,17 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
     path: '/alerts/$alertId/edit',
     component: () => <CustomerPage><AlertFormPage mode="edit" /></CustomerPage>,
   })
+  const notificationRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/notification/$notificationId',
+    component: () => <CustomerPage><NotificationPage /></CustomerPage>,
+  })
+  const bookingRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/book',
+    validateSearch: parseBookingSearch,
+    component: () => <CustomerPage><BookingPage /></CustomerPage>,
+  })
   const businessRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: '/business',
@@ -82,6 +97,8 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
     newAlertRoute,
     alertDetailRoute,
     editAlertRoute,
+    notificationRoute,
+    bookingRoute,
     businessRoute,
   ])
 
