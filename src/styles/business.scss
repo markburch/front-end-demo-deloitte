@@ -573,6 +573,199 @@
   margin: 0 0 0.75rem;
 }
 
+.crm-page__addressable {
+  padding: 0.75rem 0.9rem;
+  border-left: 0.2rem solid #23815f;
+  background: #fff;
+  box-shadow: 0 0.3rem 1.1rem rgb(37 17 38 / 7%);
+  color: #315f50;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.crm-summary {
+  display: grid;
+  margin: 1rem 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: #2d0a2d;
+}
+
+.crm-summary div {
+  display: flex;
+  min-height: 5.5rem;
+  padding: 1rem 1.25rem;
+  flex-direction: column;
+  justify-content: center;
+  border-right: 0.0625rem solid rgb(255 255 255 / 16%);
+}
+
+.crm-summary strong,
+.crm-summary span {
+  display: block;
+}
+
+.crm-summary strong {
+  color: #fff;
+  font-size: 1.8rem;
+  font-weight: 400;
+}
+
+.crm-summary span {
+  margin-top: 0.2rem;
+  color: #d8cad9;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.segment-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.segment-card {
+  display: flex;
+  min-height: 21rem;
+  padding: 1.4rem;
+  flex-direction: column;
+  border-top: 0.25rem solid #4b114b;
+  background: #fff;
+  box-shadow: 0 0.3rem 1.1rem rgb(37 17 38 / 7%);
+}
+
+.segment-card__heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.segment-card__heading span {
+  color: #c40637;
+  font-size: 0.63rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.segment-card__heading strong {
+  max-width: 12rem;
+  color: #625a64;
+  font-size: 0.7rem;
+  text-align: right;
+}
+
+.segment-card h2 {
+  margin: 1.25rem 0 0.35rem;
+  color: #2d0a2d;
+  font-size: 1.45rem;
+}
+
+.segment-card > p {
+  margin: 0;
+  color: #6d656f;
+  font-size: 0.82rem;
+}
+
+.segment-card__metrics {
+  display: grid;
+  margin: 1.5rem 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 0.0625rem solid #e6e0e7;
+}
+
+.segment-card__metrics div {
+  padding: 0.9rem 0.65rem;
+  border-right: 0.0625rem solid #e6e0e7;
+}
+
+.segment-card__metrics div:last-child {
+  border-right: 0;
+}
+
+.segment-card__metrics dt {
+  min-height: 2rem;
+  color: #786f7a;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.segment-card__metrics dd {
+  margin: 0.3rem 0 0;
+  color: #2d0a2d;
+  font-size: 1.4rem;
+}
+
+.segment-card__footer {
+  display: flex;
+  margin-top: auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.segment-card__footer > span {
+  max-width: 12rem;
+  color: #746b76;
+  font-size: 0.68rem;
+}
+
+.offer-preview {
+  display: grid;
+  gap: 1rem;
+}
+
+.offer-preview__copy {
+  display: grid;
+  margin: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.offer-preview__copy div,
+.offer-preview__audience {
+  padding: 0.9rem;
+  background: #f5f1f5;
+}
+
+.offer-preview__copy dt,
+.offer-preview__audience h3 {
+  margin: 0;
+  color: #7b707c;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.offer-preview__copy dd {
+  margin: 0.45rem 0 0;
+  color: #2d0a2d;
+  font-size: 0.82rem;
+}
+
+.offer-preview code {
+  padding: 0.15rem 0.3rem;
+  background: #e6dce7;
+  font-size: 0.72rem;
+}
+
+.offer-preview__audience p {
+  overflow-wrap: anywhere;
+  color: #4f4551;
+  font-family: ui-monospace, monospace;
+  font-size: 0.7rem;
+}
+
+.offer-preview__audience strong {
+  color: #a10b33;
+  font-size: 0.72rem;
+}
+
 @media (max-width: 64rem) {
   .metric-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -631,7 +824,8 @@
   }
 
   .business-page__stamp,
-  .demand-page__count {
+  .demand-page__count,
+  .crm-page__addressable {
     justify-self: start;
   }
 
@@ -654,6 +848,28 @@
   .pressure-callout {
     grid-template-columns: 1fr;
     gap: 1rem;
+  }
+
+  .crm-summary,
+  .segment-grid,
+  .segment-card__metrics,
+  .offer-preview__copy {
+    grid-template-columns: 1fr;
+  }
+
+  .crm-summary div,
+  .segment-card__metrics div {
+    border-right: 0;
+    border-bottom: 0.0625rem solid rgb(255 255 255 / 16%);
+  }
+
+  .segment-card__metrics div {
+    border-bottom-color: #e6e0e7;
+  }
+
+  .segment-card__footer {
+    align-items: start;
+    flex-direction: column;
   }
 
   .pressure-panel .analysis-card__heading,

@@ -12,6 +12,7 @@ import type { BookingSearch } from './domain/bookingSearch'
 import type { RewardWatchRepository } from './domain/types'
 import { BusinessOverviewPage } from './features/business/BusinessOverviewPage'
 import { BusinessShell } from './features/business/BusinessShell'
+import { CrmPage } from './features/business/CrmPage'
 import { DemandPage } from './features/business/DemandPage'
 import { AlertDetailPage } from './features/customer/AlertDetailPage'
 import { AlertFormPage } from './features/customer/AlertFormPage'
@@ -94,6 +95,11 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
     path: '/business/demand',
     component: () => <BusinessPage><DemandPage /></BusinessPage>,
   })
+  const crmRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/business/crm',
+    component: () => <BusinessPage><CrmPage /></BusinessPage>,
+  })
   const routeTree = rootRoute.addChildren([
     customerRoute,
     newAlertRoute,
@@ -103,6 +109,7 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
     bookingRoute,
     businessRoute,
     demandRoute,
+    crmRoute,
   ])
 
   return createRouter({ routeTree, history: options.history })
