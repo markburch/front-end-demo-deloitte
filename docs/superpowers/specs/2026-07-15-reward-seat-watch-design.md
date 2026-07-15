@@ -62,6 +62,8 @@ The customer shell draws from the supplied Flying Club account screenshot: a lig
 
 The management page opens with a concise explanation and a primary `Create new alert` action. Alert cards show route, date range, journey type, cabin, seats, created date, and status. Statuses are `Watching`, `Match found`, `Expired`, `Cancelled`, and `Booked`.
 
+Active alerts can be cancelled, which changes their status to `Cancelled` and preserves them in customer history and aggregate reporting. Any alert can also be permanently deleted through a separate confirmed action. Permanent deletion removes the alert and its customer-linked matches and notifications from the prototype store; subsequent metrics derive from the remaining records. This distinction makes cancellation reversible as a lifecycle concept while satisfying the customer's right to delete saved searches.
+
 The creation form captures:
 
 - Origin and destination airports.
@@ -73,7 +75,7 @@ The creation form captures:
 - Email and push notification preferences.
 - Marketing consent state, clearly separated from service notifications.
 
-The confirmation screen restates the saved search in plain language, then provides `Edit alert`, `Delete alert`, and `Create another alert` actions. A clearly labelled prototype panel can simulate an exact match, nearby-date alternative, or partial match.
+The confirmation screen restates the saved search in plain language, then provides `Edit alert`, `Cancel alert`, `Delete permanently`, and `Create another alert` actions where valid for the current status. A clearly labelled prototype panel can simulate an exact match or an eligible alternative.
 
 ### Business Experience
 
@@ -89,6 +91,16 @@ The overview includes:
 - Most watched routes and cabins.
 - Highest unmet-demand routes.
 - Demand by travel month and party size.
+
+KPI calculations are deterministic:
+
+- `Total alerts created` is the count of alert records currently present, across all statuses.
+- `Active alerts` includes `Watching` and `Match found`.
+- `Fulfilled alerts` includes alerts with an accepted exact or alternative match, represented by `Match found` and `Booked`.
+- `Expired alerts` includes only `Expired`.
+- `Bookings generated` is the count of booking records linked to alerts.
+- `Alert-to-booking conversion` is linked booking records divided by total alert records currently present.
+- `Revenue` is the sum of taxes, fees, and ancillary revenue on linked booking records; points have no cash value in this metric.
 
 The demand screen supports route and cabin filtering and shows requested seats alongside available inventory. It highlights ratios such as `Premium reward demand for Orlando is 8x available inventory in August`.
 
@@ -113,7 +125,15 @@ Repository selectors derive KPIs, time-series data, route pressure, cabin mix, p
 
 On first load, the repository writes versioned seed data to `localStorage`. Subsequent reads and writes go through the repository so UI code does not depend directly on browser storage. A reset action replaces current data with the deterministic seed.
 
-Creating an alert writes a `RewardAlert` with `Watching` status. Simulating a match creates an `InventoryEvent`, `AlertMatch`, and `Notification`, then changes the alert to `Match found`. Following `Book Now` builds a pre-filled booking search from the notification deep link. Completing the simulated booking creates a `Booking` and changes the alert to `Booked`.
+Creating an alert writes a `RewardAlert` with `Watching` status. Exact matches are always eligible. Alternative simulations are eligible only when the corresponding preference is enabled on the alert:
+
+- Nearby dates must fall within the configured flexibility window.
+- Nearby airports must belong to the origin or destination's nearby-airport group.
+- Alternative cabins may use the next lower cabin only.
+- Split-seat matches require the split-seat preference and may offer fewer seats than requested.
+- Outbound-only matches require a return journey and the outbound-only preference.
+
+The simulator exposes exact, nearby-date, nearby-airport, alternative-cabin, split-seat, and outbound-only scenarios. Ineligible alternatives are disabled and explain which preference is required. An eligible simulation creates an `InventoryEvent`, `AlertMatch`, and `Notification`, records the match type and rationale, then changes the alert to `Match found`. Following `Book Now` builds a pre-filled booking search from the notification deep link. Completing the simulated booking creates a `Booking` and changes the alert to `Booked`.
 
 Because customer and business screens use the same repository and derived selectors, these actions immediately update active-alert, fulfillment, conversion, revenue, unmet-demand, and CRM calculations.
 
@@ -142,7 +162,9 @@ Form validation must reject:
 - End dates before start dates.
 - Return travel before outbound travel.
 - Unsupported party sizes.
-- Missing required notification consent for service alerts.
+- An alert with neither email nor push service notifications enabled.
+
+Service notifications are required operational preferences rather than marketing consent: the customer must enable at least one delivery channel so the watch can function. Marketing consent remains separate, optional, and never blocks alert creation.
 
 Submission failures retain entered values and display a Virgin alert with a retry action. Missing records render a useful not-found state with navigation back to the relevant dashboard. Empty alert lists and empty filtered business results provide clear next actions. Delete and reset actions require confirmation.
 
@@ -175,6 +197,8 @@ Completion verification includes:
 - Browser walkthroughs of the primary customer and business journeys.
 - Desktop and mobile viewport checks.
 - Keyboard navigation, labels, focus, announcements, contrast, and reduced-motion checks.
+
+Responsive acceptance starts at a 360-pixel viewport. Below 768 pixels, the customer account navigation becomes a compact menu, forms and action groups become single-column, and alert metadata wraps without horizontal scrolling. The business KPI grid reduces to one or two columns, charts stack vertically, filters remain available above their results, and wide demand tables switch to labelled cards or an explicitly scrollable region. At 768 pixels and above, both shells use their full side-by-side dashboard layouts.
 
 ## Out Of Scope
 
