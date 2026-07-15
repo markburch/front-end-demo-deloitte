@@ -174,7 +174,7 @@ const notifications: Notification[] = matchedAlertIds.map((alertId, index) => {
     matchId: `match-${index + 1}`,
     channels: alert.notifications.push ? ['email', 'push'] : ['email'],
     deliveryState: 'delivered',
-    deepLink: `/book?origin=${alert.origin}&destination=${alert.destination}&outbound=${alert.outboundStart}&cabin=${encodeURIComponent(alert.cabin)}&seats=${alert.seats}`,
+    deepLink: `/book?notificationId=notification-${index + 1}&alertId=${alert.id}&origin=${alert.origin}&destination=${alert.destination}&outbound=${alert.outboundStart}&return=${alert.returnStart}&cabin=${encodeURIComponent(alert.cabin)}&seats=${alert.seats}`,
     createdAt: `2026-07-${String(index + 2).padStart(2, '0')}T10:01:00.000Z`,
   }
 })

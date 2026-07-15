@@ -1,11 +1,15 @@
 import { createSeedState } from '../domain/seed'
+import {
+  getMatchScenarios,
+  type MatchScenarioInventory,
+} from '../domain/matching'
+import { validateAlertDraft } from '../domain/validation'
 import type {
   AlertDraft,
   Booking,
   BookingDraft,
   Cabin,
   MatchResult,
-  MatchType,
   RewardAlert,
   RewardWatchRepository,
   RewardWatchState,
@@ -73,6 +77,7 @@ export function createRewardWatchRepository(
 
     createAlert(draft) {
       return mutate((nextState) => {
+        assertValidDraft(draft, nextState.today)
         const timestamp = nextTimestamp(nextState)
         const alert: RewardAlert = {
           ...clone(draft),
@@ -94,6 +99,8 @@ export function createRewardWatchRepository(
         if (index < 0) throw new Error(`Alert ${id} not found`)
 
         const current = nextState.alerts[index]
+        assertAlertStatus(current, ['Watching'], 'update')
+        assertValidDraft(draft, nextState.today)
         const alert: RewardAlert = {
           ...clone(draft),
           id: current.id,
@@ -113,6 +120,7 @@ export function createRewardWatchRepository(
     cancelAlert(id) {
       return mutate((nextState) => {
         const alert = requireAlert(nextState, id)
+        assertAlertStatus(alert, ['Watching', 'Match found'], 'cancel an active')
         alert.status = 'Cancelled'
         alert.updatedAt = nextTimestamp(nextState)
         return alert
@@ -136,18 +144,26 @@ export function createRewardWatchRepository(
     simulateMatch(id, type) {
       return mutate((nextState) => {
         const alert = requireAlert(nextState, id)
-        if (!isEligible(alert, type)) {
+        assertAlertStatus(alert, ['Watching'], 'simulate a match for')
+        const scenario = getMatchScenarios(alert, nextState.airports).find(
+          (candidate) => candidate.type === type,
+        )
+        if (!scenario?.eligible) {
           throw new Error(`${type} match is not eligible for this alert`)
         }
 
         const timestamp = nextTimestamp(nextState)
-        const inventoryEvent = createInventoryEvent(nextState, alert, type, timestamp)
+        const inventoryEvent = createInventoryEvent(
+          nextState,
+          scenario.inventory,
+          timestamp,
+        )
         const match = {
           id: nextRecordId(nextState, 'match'),
           alertId: alert.id,
           inventoryEventId: inventoryEvent.id,
           type,
-          rationale: matchRationale(type),
+          rationale: scenario.rationale,
           matchedSeats: inventoryEvent.seatCount,
           createdAt: timestamp,
         }
@@ -157,14 +173,15 @@ export function createRewardWatchRepository(
             alert.notifications.push ? 'push' : undefined,
           ] as const
         ).filter((channel) => channel !== undefined)
+        const notificationId = nextRecordId(nextState, 'notification')
         const notification = {
-          id: nextRecordId(nextState, 'notification'),
+          id: notificationId,
           memberId: alert.memberId,
           alertId: alert.id,
           matchId: match.id,
           channels: [...channels],
           deliveryState: 'delivered' as const,
-          deepLink: createDeepLink(alert, inventoryEvent),
+          deepLink: createDeepLink(alert, inventoryEvent, notificationId),
           createdAt: timestamp,
         }
 
@@ -191,6 +208,7 @@ export function createRewardWatchRepository(
         if (existing) return existing
 
         const alert = requireAlert(nextState, notification.alertId)
+        assertAlertStatus(alert, ['Match found'], 'complete a booking for')
         const match = nextState.matches.find(({ id }) => id === notification.matchId)
         if (!match) throw new Error(`Match ${notification.matchId} not found`)
 
@@ -240,6 +258,25 @@ function syncCurrentMember(state: RewardWatchState, draft: AlertDraft) {
   member.marketingConsent = draft.marketingConsent
 }
 
+function assertValidDraft(draft: AlertDraft, today: string) {
+  const errors = validateAlertDraft(draft, today)
+  if (Object.keys(errors).length > 0) {
+    throw new Error('Please provide a valid alert before saving.')
+  }
+}
+
+function assertAlertStatus(
+  alert: RewardAlert,
+  allowedStatuses: RewardAlert['status'][],
+  action: string,
+) {
+  if (!allowedStatuses.includes(alert.status)) {
+    throw new Error(
+      `Alert must be ${allowedStatuses.join(' or ')} to ${action} it.`,
+    )
+  }
+}
+
 function requireAlert(state: RewardWatchState, id: string) {
   const alert = state.alerts.find((candidate) => candidate.id === id)
   if (!alert) throw new Error(`Alert ${id} not found`)
@@ -253,78 +290,30 @@ function nextRecordId(state: RewardWatchState, prefix: string) {
 }
 
 function nextTimestamp(state: RewardWatchState) {
+  const sequence = state.nextId
+  state.nextId += 1
   return new Date(
-    Date.parse(`${state.today}T12:00:00.000Z`) + state.nextId * 1_000,
+    Date.parse(`${state.today}T12:00:00.000Z`) + sequence * 1_000,
   ).toISOString()
-}
-
-function isEligible(alert: RewardAlert, type: MatchType) {
-  switch (type) {
-    case 'exact':
-      return true
-    case 'nearby-date':
-      return alert.flexibility.dateWindowDays > 0
-    case 'nearby-airport':
-      return alert.flexibility.nearbyAirports
-    case 'alternative-cabin':
-      return alert.flexibility.alternativeCabin && alert.cabin !== 'Economy'
-    case 'split-seat':
-      return alert.flexibility.splitSeats && alert.seats > 1
-    case 'outbound-only':
-      return alert.flexibility.outboundOnly && alert.journeyType === 'return'
-  }
 }
 
 function createInventoryEvent(
   state: RewardWatchState,
-  alert: RewardAlert,
-  type: MatchType,
+  inventory: MatchScenarioInventory,
   timestamp: string,
 ) {
-  const route = getMatchedRoute(state, alert, type)
-  const outboundDate =
-    type === 'nearby-date' ? addDays(alert.outboundStart, 1) : alert.outboundStart
-  const cabin = type === 'alternative-cabin' ? lowerCabin(alert.cabin) : alert.cabin
-  const seatCount = type === 'split-seat' ? Math.max(1, alert.seats - 1) : alert.seats
-
   return {
     id: nextRecordId(state, 'inventory'),
-    ...route,
-    outboundDate,
-    returnDate: type === 'outbound-only' ? undefined : alert.returnStart,
-    cabin,
-    seatCount,
-    pointsPrice: pointsPrice(cabin),
-    taxes: cabin === 'Upper Class' ? 610 : cabin === 'Premium' ? 410 : 280,
+    origin: inventory.origin,
+    destination: inventory.destination,
+    outboundDate: inventory.outboundDate,
+    returnDate: inventory.returnDate,
+    cabin: inventory.cabin,
+    seatCount: inventory.seats,
+    pointsPrice: pointsPrice(inventory.cabin),
+    taxes: taxesForCabin(inventory.cabin),
     availableAt: timestamp,
   }
-}
-
-function getMatchedRoute(
-  state: RewardWatchState,
-  alert: RewardAlert,
-  type: MatchType,
-) {
-  if (type !== 'nearby-airport') {
-    return { origin: alert.origin, destination: alert.destination }
-  }
-
-  const destination = state.airports.find(
-    ({ code }) => code === alert.destination,
-  )
-  const nearby = state.airports.find(
-    ({ code, nearbyGroup }) =>
-      code !== alert.destination && nearbyGroup === destination?.nearbyGroup,
-  )
-  return {
-    origin: alert.origin,
-    destination: nearby?.code ?? alert.destination,
-  }
-}
-
-function lowerCabin(cabin: Cabin): Cabin {
-  if (cabin === 'Upper Class') return 'Premium'
-  return 'Economy'
 }
 
 function pointsPrice(cabin: Cabin) {
@@ -333,29 +322,20 @@ function pointsPrice(cabin: Cabin) {
   return 35_000
 }
 
-function addDays(value: string, days: number) {
-  const date = new Date(`${value}T00:00:00.000Z`)
-  date.setUTCDate(date.getUTCDate() + days)
-  return date.toISOString().slice(0, 10)
+function taxesForCabin(cabin: Cabin) {
+  if (cabin === 'Upper Class') return 610
+  if (cabin === 'Premium') return 410
+  return 280
 }
 
-function matchRationale(type: MatchType) {
-  const rationales: Record<MatchType, string> = {
-    exact: 'Reward seats match every requested detail.',
-    'nearby-date': 'Reward seats are available within the selected date window.',
-    'nearby-airport': 'Reward seats are available from a selected nearby airport.',
-    'alternative-cabin': 'Reward seats are available in the next lower cabin.',
-    'split-seat': 'Part of the requested party can travel on these reward seats.',
-    'outbound-only': 'The requested outbound reward seats are available now.',
-  }
-  return rationales[type]
-}
 
 function createDeepLink(
   alert: RewardAlert,
   inventory: MatchResult['inventoryEvent'],
+  notificationId: string,
 ) {
   const params = new URLSearchParams({
+    notificationId,
     alertId: alert.id,
     origin: inventory.origin,
     destination: inventory.destination,

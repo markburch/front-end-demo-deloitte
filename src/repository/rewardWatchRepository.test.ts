@@ -78,6 +78,52 @@ describe('rewardWatchRepository', () => {
     ).toMatchObject({ seats: 4, status: 'Cancelled' })
   })
 
+  it('enforces alert lifecycle transitions', async () => {
+    const repository = createRewardWatchRepository(storage, { delayMs: 0 })
+    const created = await repository.createAlert(validDraft)
+    const matched = await repository.simulateMatch(created.id, 'exact')
+
+    await expect(repository.simulateMatch(created.id, 'exact')).rejects.toThrow(
+      'Watching',
+    )
+    await expect(repository.updateAlert(created.id, validDraft)).rejects.toThrow(
+      'Watching',
+    )
+
+    const cancelled = await repository.cancelAlert(created.id)
+    expect(cancelled.status).toBe('Cancelled')
+    await expect(repository.cancelAlert(created.id)).rejects.toThrow('active')
+    await expect(
+      repository.completeBooking(matched.notification.id, bookingDraft),
+    ).rejects.toThrow('Match found')
+    await expect(repository.cancelAlert('alert-booked-1')).rejects.toThrow('active')
+    await expect(repository.cancelAlert('alert-expired-1')).rejects.toThrow('active')
+  })
+
+  it('rejects invalid drafts at the persistence boundary', async () => {
+    const repository = createRewardWatchRepository(storage, { delayMs: 0 })
+    const created = await repository.createAlert(validDraft)
+    const invalid = {
+      ...validDraft,
+      seats: 0,
+      notifications: { email: false, push: false },
+    }
+
+    await expect(repository.createAlert(invalid)).rejects.toThrow('valid alert')
+    await expect(repository.updateAlert(created.id, invalid)).rejects.toThrow(
+      'valid alert',
+    )
+  })
+
+  it('advances deterministic timestamps for mutations without new records', async () => {
+    const repository = createRewardWatchRepository(storage, { delayMs: 0 })
+    const created = await repository.createAlert(validDraft)
+    const first = await repository.updateAlert(created.id, { ...validDraft, seats: 3 })
+    const second = await repository.updateAlert(created.id, { ...validDraft, seats: 4 })
+
+    expect(Date.parse(second.updatedAt)).toBeGreaterThan(Date.parse(first.updatedAt))
+  })
+
   it('notifies subscribers after persisted mutations', async () => {
     const repository = createRewardWatchRepository(storage, { delayMs: 0 })
     const subscriber = vi.fn()
@@ -106,6 +152,36 @@ describe('rewardWatchRepository', () => {
     expect(matched.notification.alertId).toBe(created.id)
     expect(matched.notification.matchId).toBe(matched.match.id)
     expect(matched.notification.deepLink).toContain('origin=LHR')
+    expect(matched.notification.deepLink).toContain(
+      `notificationId=${matched.notification.id}`,
+    )
+    expect(matched.notification.deepLink).toContain('return=2026-10-17')
+  })
+
+  it('uses canonical scenario eligibility and normalized nearby inventory', async () => {
+    const repository = createRewardWatchRepository(storage, { delayMs: 0 })
+    const noNearbyOption = await repository.createAlert({
+      ...validDraft,
+      origin: 'MAN',
+      destination: 'LAX',
+      flexibility: { ...validDraft.flexibility, nearbyAirports: true },
+    })
+    const nearbyOriginOption = await repository.createAlert({
+      ...validDraft,
+      destination: 'LAX',
+      flexibility: { ...validDraft.flexibility, nearbyAirports: true },
+    })
+
+    await expect(
+      repository.simulateMatch(noNearbyOption.id, 'nearby-airport'),
+    ).rejects.toThrow('not eligible')
+    const matched = await repository.simulateMatch(
+      nearbyOriginOption.id,
+      'nearby-airport',
+    )
+
+    expect(matched.inventoryEvent).toMatchObject({ origin: 'LGW', destination: 'LAX' })
+    expect(matched.match.rationale).toMatch(/nearby-airport group/i)
   })
 
   it('completes a matched alert once and keeps booking conversion idempotent', async () => {
@@ -159,5 +235,16 @@ describe('rewardWatchRepository', () => {
     await repository.reset()
 
     expect(await repository.getSnapshot()).toEqual(createSeedState())
+  })
+
+  it('seeds complete booking deep links for return alerts', () => {
+    const seed = createSeedState()
+
+    expect(
+      seed.notifications.every(
+        ({ id, deepLink }) =>
+          deepLink.includes(`notificationId=${id}`) && deepLink.includes('return='),
+      ),
+    ).toBe(true)
   })
 })
