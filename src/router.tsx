@@ -10,6 +10,9 @@ import { AppProvider } from './app/AppProvider'
 import { parseBookingSearch } from './domain/bookingSearch'
 import type { BookingSearch } from './domain/bookingSearch'
 import type { RewardWatchRepository } from './domain/types'
+import { BusinessOverviewPage } from './features/business/BusinessOverviewPage'
+import { BusinessShell } from './features/business/BusinessShell'
+import { DemandPage } from './features/business/DemandPage'
 import { AlertDetailPage } from './features/customer/AlertDetailPage'
 import { AlertFormPage } from './features/customer/AlertFormPage'
 import { AlertsPage } from './features/customer/AlertsPage'
@@ -29,14 +32,8 @@ function CustomerPage({ children }: React.PropsWithChildren) {
   return <CustomerShell>{children}</CustomerShell>
 }
 
-function BusinessPlaceholder() {
-  return (
-    <main className="route-placeholder route-placeholder--business">
-      <p className="route-placeholder__eyebrow">Reward intelligence</p>
-      <h1>Demand overview</h1>
-      <p>Customer demand and conversion metrics will appear here.</p>
-    </main>
-  )
+function BusinessPage({ children }: React.PropsWithChildren) {
+  return <BusinessShell>{children}</BusinessShell>
 }
 
 interface CreateAppRouterOptions {
@@ -90,7 +87,12 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
   const businessRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: '/business',
-    component: BusinessPlaceholder,
+    component: () => <BusinessPage><BusinessOverviewPage /></BusinessPage>,
+  })
+  const demandRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/business/demand',
+    component: () => <BusinessPage><DemandPage /></BusinessPage>,
   })
   const routeTree = rootRoute.addChildren([
     customerRoute,
@@ -100,6 +102,7 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
     notificationRoute,
     bookingRoute,
     businessRoute,
+    demandRoute,
   ])
 
   return createRouter({ routeTree, history: options.history })

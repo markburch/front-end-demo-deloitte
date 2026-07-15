@@ -1,0 +1,101 @@
+import { RouterProvider, createMemoryHistory } from '@tanstack/react-router'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { describe, expect, test } from 'vitest'
+
+import type { RewardWatchRepository } from '../../domain/types'
+import { createRewardWatchRepository } from '../../repository/rewardWatchRepository'
+import { createAppRouter } from '../../router'
+import { createMemoryStorage } from '../../test/memoryStorage'
+
+describe('business overview', () => {
+  test('shows exact executive metrics and demand intelligence', async () => {
+    const repository = createRewardWatchRepository(createMemoryStorage(), { delayMs: 20 })
+    const router = createAppRouter({
+      repository,
+      history: createMemoryHistory({ initialEntries: ['/business'] }),
+    })
+    render(<RouterProvider router={router} />)
+
+    expect(await screen.findByTestId('tailfin-loader-business-overview')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /reward seat watch intelligence/i })).toBeInTheDocument()
+
+    expect(metric('Total alerts')).toHaveTextContent('20')
+    expect(metric('Active alerts')).toHaveTextContent('11')
+    expect(metric('Fulfilled alerts')).toHaveTextContent('6')
+    expect(metric('Expired alerts')).toHaveTextContent('3')
+    expect(metric('Bookings')).toHaveTextContent('3')
+    expect(metric('Alert conversion')).toHaveTextContent('15.0%')
+    expect(metric('Revenue')).toHaveTextContent('£1,713')
+
+    expect(screen.getByRole('heading', { name: /most watched routes/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /cabin demand/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /travel month demand/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /party size demand/i })).toBeInTheDocument()
+    const pressure = screen.getByRole('region', { name: /highest unmet demand/i })
+    expect(within(pressure).getByText(/lhr.*mco/i)).toBeInTheDocument()
+    expect(within(pressure).getByText(/5 requested seats.*0 available/i)).toBeInTheDocument()
+    expect(
+      within(pressure).getByText(/demand-to-inventory/i).parentElement,
+    ).toHaveTextContent(/5.0×demand-to-inventory/i)
+  })
+
+  test('updates booking, conversion, and revenue metrics without remounting', async () => {
+    const repository = createRewardWatchRepository(createMemoryStorage(), { delayMs: 0 })
+    const router = createAppRouter({
+      repository,
+      history: createMemoryHistory({ initialEntries: ['/business'] }),
+    })
+    render(<RouterProvider router={router} />)
+
+    expect(await screen.findByRole('heading', { name: /reward seat watch intelligence/i })).toBeInTheDocument()
+    expect(metric('Bookings')).toHaveTextContent('3')
+
+    await act(() =>
+      repository.completeBooking('notification-1', {
+        pointsSpent: 115_000,
+        taxes: 410,
+        fees: 35,
+        ancillaryRevenue: 0,
+      }),
+    )
+
+    await waitFor(() => expect(metric('Bookings')).toHaveTextContent('4'))
+    expect(metric('Alert conversion')).toHaveTextContent('20.0%')
+    expect(metric('Revenue')).toHaveTextContent('£2,158')
+  })
+
+  test.each([
+    ['/business', /reward seat watch intelligence/i],
+    ['/business/demand', /reward demand explorer/i],
+  ])('recovers an initial repository read on %s', async (path, expectedHeading) => {
+    const repository = failFirstSnapshot()
+    const router = createAppRouter({
+      repository,
+      history: createMemoryHistory({ initialEntries: [path] }),
+    })
+    render(<RouterProvider router={router} />)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/temporarily unavailable/i)
+    fireEvent.click(screen.getByRole('button', { name: /try again/i }))
+    expect(await screen.findByRole('heading', { name: expectedHeading })).toBeInTheDocument()
+  })
+})
+
+function metric(label: string) {
+  return screen.getByRole('group', { name: label })
+}
+
+function failFirstSnapshot(): RewardWatchRepository {
+  const repository = createRewardWatchRepository(createMemoryStorage(), { delayMs: 0 })
+  let shouldFail = true
+  return {
+    ...repository,
+    async getSnapshot() {
+      if (shouldFail) {
+        shouldFail = false
+        throw new Error('Reward intelligence is temporarily unavailable')
+      }
+      return repository.getSnapshot()
+    },
+  }
+}
