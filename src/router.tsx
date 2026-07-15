@@ -3,19 +3,15 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
+  type RouterHistory,
 } from '@tanstack/react-router'
 
 import { AppProvider } from './app/AppProvider'
+import type { RewardWatchRepository } from './domain/types'
+import { AlertDetailPage } from './features/customer/AlertDetailPage'
+import { AlertFormPage } from './features/customer/AlertFormPage'
 import { AlertsPage } from './features/customer/AlertsPage'
 import { CustomerShell } from './features/customer/CustomerShell'
-
-function RootLayout() {
-  return (
-    <AppProvider>
-      <Outlet />
-    </AppProvider>
-  )
-}
 
 function CustomerRoute() {
   return (
@@ -23,6 +19,10 @@ function CustomerRoute() {
       <AlertsPage />
     </CustomerShell>
   )
+}
+
+function CustomerPage({ children }: React.PropsWithChildren) {
+  return <CustomerShell>{children}</CustomerShell>
 }
 
 function BusinessPlaceholder() {
@@ -35,23 +35,60 @@ function BusinessPlaceholder() {
   )
 }
 
-const rootRoute = createRootRoute({ component: RootLayout })
+interface CreateAppRouterOptions {
+  repository?: RewardWatchRepository
+  history?: RouterHistory
+}
 
-const customerRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/',
-  component: CustomerRoute,
-})
+export function createAppRouter(options: CreateAppRouterOptions = {}) {
+  const rootRoute = createRootRoute({
+    component: () => (
+      <AppProvider repository={options.repository}>
+        <Outlet />
+      </AppProvider>
+    ),
+  })
+  const customerRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/',
+    component: CustomerRoute,
+  })
+  const newAlertRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/alerts/new',
+    component: () => <CustomerPage><AlertFormPage mode="create" /></CustomerPage>,
+  })
+  const alertDetailRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/alerts/$alertId',
+    validateSearch: (search: Record<string, unknown>) => ({
+      created: search.created === true || search.created === 'true',
+      updated: search.updated === true || search.updated === 'true',
+    }),
+    component: () => <CustomerPage><AlertDetailPage /></CustomerPage>,
+  })
+  const editAlertRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/alerts/$alertId/edit',
+    component: () => <CustomerPage><AlertFormPage mode="edit" /></CustomerPage>,
+  })
+  const businessRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/business',
+    component: BusinessPlaceholder,
+  })
+  const routeTree = rootRoute.addChildren([
+    customerRoute,
+    newAlertRoute,
+    alertDetailRoute,
+    editAlertRoute,
+    businessRoute,
+  ])
 
-const businessRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/business',
-  component: BusinessPlaceholder,
-})
+  return createRouter({ routeTree, history: options.history })
+}
 
-const routeTree = rootRoute.addChildren([customerRoute, businessRoute])
-
-export const router = createRouter({ routeTree })
+export const router = createAppRouter()
 
 declare module '@tanstack/react-router' {
   interface Register {
