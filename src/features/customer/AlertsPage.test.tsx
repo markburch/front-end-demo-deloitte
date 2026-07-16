@@ -1,12 +1,19 @@
 import { render, screen, within } from '@testing-library/react'
 import { compile } from 'sass-embedded'
-import { describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test } from 'vitest'
 
 import { createRewardWatchRepository } from '../../repository/rewardWatchRepository'
 import { RewardWatchProvider } from '../../repository/RewardWatchContext'
 import { createMemoryStorage } from '../../test/memoryStorage'
 import { AlertsPage } from './AlertsPage'
 import { CustomerShell } from './CustomerShell'
+
+let customerStyles: HTMLStyleElement | undefined
+
+afterEach(() => {
+  customerStyles?.remove()
+  customerStyles = undefined
+})
 
 function renderPage(repository = createRewardWatchRepository(createMemoryStorage(), { delayMs: 0 })) {
   render(
@@ -22,7 +29,7 @@ function renderPage(repository = createRewardWatchRepository(createMemoryStorage
 
 describe('AlertsPage', () => {
   test('presents the Flying Club account and separates active alert history', async () => {
-    const customerStyles = document.createElement('style')
+    customerStyles = document.createElement('style')
     customerStyles.textContent = compile('src/styles/customer.scss').css
     document.head.append(customerStyles)
     renderPage()
