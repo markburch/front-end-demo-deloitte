@@ -1,3 +1,5 @@
+import { Link } from '@tanstack/react-router'
+
 import { AppLoader } from '../../components/AppLoader'
 import {
   selectCabinMix,
@@ -73,7 +75,7 @@ export function BusinessOverviewPage() {
             <span>demand-to-inventory pressure</span>
           </div>
           <p>{highestPressure.requestedSeats} requested seats · {highestPressure.availableSeats} available</p>
-          <a href="/business/demand">Explore unmet demand</a>
+          <Link to="/business/demand">Explore unmet demand</Link>
         </section>
       ) : null}
 
