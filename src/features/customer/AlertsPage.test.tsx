@@ -1,5 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
-import { readFileSync } from 'node:fs'
+import { compile } from 'sass-embedded'
 import { describe, expect, test } from 'vitest'
 
 import { createRewardWatchRepository } from '../../repository/rewardWatchRepository'
@@ -22,12 +22,15 @@ function renderPage(repository = createRewardWatchRepository(createMemoryStorage
 
 describe('AlertsPage', () => {
   test('presents the Flying Club account and separates active alert history', async () => {
+    const customerStyles = document.createElement('style')
+    customerStyles.textContent = compile('src/styles/customer.scss').css
+    document.head.append(customerStyles)
     renderPage()
-    const customerStyles = readFileSync('src/styles/customer.scss', 'utf8')
 
     expect(await screen.findByRole('heading', { name: /red seat alert/i })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: /my reward seat alerts/i })).toBeInTheDocument()
-    expect(customerStyles).toMatch(/\.alerts-page__heading[\s\S]*?h2\s*{[^}]*margin:\s*1rem 0 1\.25rem/)
+    const alertHeading = screen.getByRole('heading', { name: /my reward seat alerts/i })
+    expect(getComputedStyle(alertHeading).marginTop).toBe('1rem')
+    expect(getComputedStyle(alertHeading).marginBottom).toBe('1.25rem')
     expect(screen.getByText('Flying Club')).toBeInTheDocument()
     expect(screen.getByText(/welcome back, amelia/i)).toBeInTheDocument()
     expect(screen.getByText(/welcome back, amelia/i).parentElement).toHaveClass(
