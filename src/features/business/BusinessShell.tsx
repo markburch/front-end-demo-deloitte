@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import type { PropsWithChildren } from 'react'
 
 import { PrototypeToolbar } from '../../components/PrototypeToolbar'
@@ -8,19 +9,19 @@ export function BusinessShell({ children }: PropsWithChildren) {
     <div className="business-shell">
       <header className="business-header">
         <div className="business-header__utility">
-          <a className="business-brand" href="/business" aria-label="Virgin Atlantic reward intelligence home">
+          <Link className="business-brand" to="/business" aria-label="Virgin Atlantic reward intelligence home">
             <span className="business-brand__mark">VA</span>
             <span>
               <strong>Reward intelligence</strong>
               <small>Commercial decision workspace</small>
             </span>
-          </a>
-          <a className="business-header__customer-link" href="/">Customer experience</a>
+          </Link>
+          <Link className="business-header__customer-link" to="/">Customer experience</Link>
         </div>
         <nav className="business-nav" aria-label="Business intelligence">
-          <a href="/business">Overview</a>
-          <a href="/business/demand">Demand explorer</a>
-          <a href="/business/crm">CRM opportunities</a>
+          <Link to="/business">Overview</Link>
+          <Link to="/business/demand">Demand explorer</Link>
+          <Link to="/business/crm">CRM opportunities</Link>
         </nav>
       </header>
       <main className="business-main">{children}</main>

@@ -58,5 +58,13 @@ describe('business demand explorer', () => {
     const partyChart = screen.getByRole('region', { name: /party size demand/i })
     expect(within(monthChart).getByText(/2026-12/)).toBeInTheDocument()
     expect(within(partyChart).getByText(/4 travellers/i)).toBeInTheDocument()
+
+    fireEvent.change(screen.getByRole('combobox', { name: /route/i }), {
+      target: { value: 'LHR-BGI' },
+    })
+
+    expect(within(monthChart).getByText('2026-12')).toBeInTheDocument()
+    expect(within(monthChart).queryByText('2026-04')).not.toBeInTheDocument()
+    expect(within(monthChart).queryByText('2026-05')).not.toBeInTheDocument()
   })
 })

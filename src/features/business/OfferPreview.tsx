@@ -39,10 +39,16 @@ const messages: Record<string, { subject: string; push: string; rationale: strin
   },
 }
 
+const defaultMessage = {
+  subject: '{firstName}, explore more from your reward watch',
+  push: 'See a relevant Flying Club offer inspired by your active reward search.',
+  rationale: 'Active reward intent provides a timely, relevant trigger for this preview.',
+}
+
 export function OfferPreview({ segment, onClose }: OfferPreviewProps) {
   const titleId = useId()
   if (!segment) return null
-  const message = messages[segment.id]
+  const message = messages[segment.id] ?? defaultMessage
 
   return (
     <ModalComponent

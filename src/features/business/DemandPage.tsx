@@ -89,6 +89,7 @@ function stateWithFilteredAlerts(
   const alerts = state.alerts.filter((alert) => {
     const route = `${alert.origin}-${alert.destination}`
     return (
+      (alert.status === 'Watching' || alert.status === 'Match found') &&
       (!filters.route || filters.route === route) &&
       (!filters.cabin || filters.cabin === alert.cabin) &&
       (!filters.month || filters.month === alert.outboundStart.slice(0, 7))

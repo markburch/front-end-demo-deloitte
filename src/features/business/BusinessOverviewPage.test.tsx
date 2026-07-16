@@ -64,6 +64,27 @@ describe('business overview', () => {
     expect(metric('Revenue')).toHaveTextContent('£2,158')
   })
 
+  test('uses client-side navigation between business dashboards', async () => {
+    const repository = createRewardWatchRepository(createMemoryStorage(), { delayMs: 0 })
+    const router = createAppRouter({
+      repository,
+      history: createMemoryHistory({ initialEntries: ['/business'] }),
+    })
+    render(<RouterProvider router={router} />)
+
+    expect(await screen.findByRole('heading', { name: /reward seat watch intelligence/i })).toBeInTheDocument()
+    let clientHandled = false
+    const captureNavigation = (event: MouseEvent) => {
+      clientHandled = event.defaultPrevented
+      event.preventDefault()
+    }
+    document.addEventListener('click', captureNavigation)
+    fireEvent.click(screen.getByRole('link', { name: /CRM opportunities/i }))
+    document.removeEventListener('click', captureNavigation)
+
+    expect(clientHandled).toBe(true)
+  })
+
   test.each([
     ['/business', /reward seat watch intelligence/i],
     ['/business/demand', /reward demand explorer/i],
