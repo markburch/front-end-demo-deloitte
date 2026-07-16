@@ -2,7 +2,7 @@
 
 ## Goal
 
-Give the customer dashboard heading more breathing room between its eyebrow, title, and supporting copy while preserving the existing layout, typography, and action placement.
+Give the customer dashboard heading more breathing room between its eyebrow, title, and supporting copy while preserving the existing layout, typography, and action placement. The requested “padding” will be implemented as vertical `h2` margins inside `.alerts-page__heading`, not container padding.
 
 ## Design
 
@@ -13,7 +13,7 @@ Give the customer dashboard heading more breathing room between its eyebrow, tit
 
 ## Verification And Release
 
-- Add a focused style-contract test for the customer dashboard heading class structure.
-- Run the full test suite, typecheck, and production build.
+- Add a focused computed-style assertion that the heading has a `1rem` top margin and `1.25rem` bottom margin.
+- Run `yarn test --exclude='.worktrees/**' src`, `yarn check-types`, and `yarn build`.
 - Inspect `/` at desktop and 360px, confirming the spacing and no horizontal overflow.
-- Commit to `main`, push, redeploy the linked Vercel project, and smoke-test the stable production alias.
+- Commit to `main`, push, redeploy the linked Vercel project, and smoke-test `https://dist-six-rho-53.vercel.app`.
