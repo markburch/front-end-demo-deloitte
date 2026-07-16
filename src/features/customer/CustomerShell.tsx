@@ -1,3 +1,4 @@
+import { CarrierLogoComponent } from '@vaad1st/component.atom.carrier-logo'
 import { ContainerComponent } from '@vaad1st/component.layout.container'
 import '@vaad1st/component.layout.container/dist/index.css'
 import type { PropsWithChildren } from 'react'
@@ -14,7 +15,13 @@ export function CustomerShell({ children }: PropsWithChildren) {
     <div className="customer-app">
       <header className="global-header">
         <a className="global-header__brand" href="/" aria-label="Virgin Atlantic home">
-          <span>Virgin</span> Atlantic
+          <CarrierLogoComponent
+            aria-hidden="true"
+            className="global-header__logo"
+            code="VS"
+            optimised
+            testId="customer-carrier-logo"
+          />
         </a>
         <div className="global-header__tools">
           <span>Help</span>

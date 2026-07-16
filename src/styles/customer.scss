@@ -29,19 +29,15 @@
 }
 
 .global-header__brand {
+  display: inline-flex;
+  align-items: center;
   color: inherit;
-  font-size: 1rem;
-  font-weight: 700;
   text-decoration: none;
-  letter-spacing: 0.02em;
+}
 
-  span {
-    display: block;
-    color: var(--watch-red);
-    font-size: 1.35rem;
-    font-style: italic;
-    line-height: 0.8;
-  }
+.global-header__logo {
+  display: block;
+  width: 3.5rem;
 }
 
 .global-header__tools {
@@ -1053,6 +1049,10 @@
 }
 
 @media (max-width: 47.99rem) {
+  .global-header__logo {
+    width: 3rem;
+  }
+
   .global-header__tools span {
     display: none;
   }
