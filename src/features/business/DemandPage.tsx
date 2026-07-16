@@ -23,6 +23,7 @@ export function DemandPage() {
   if (isLoading || !state) {
     return (
       <AppLoader
+        fullscreen
         label="Loading reward demand"
         testId="tailfin-loader-business-demand"
       />

@@ -41,7 +41,7 @@ export function AlertDetailPage() {
       </section>
     )
   }
-  if (isLoading || !state) return <AppLoader label="Loading alert details" />
+  if (isLoading || !state) return <AppLoader fullscreen label="Loading alert details" />
 
   const alert = state.alerts.find(({ id }) => id === alertId)
   if (!alert) return <AlertNotFound />

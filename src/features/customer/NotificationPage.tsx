@@ -25,7 +25,7 @@ export function NotificationPage() {
       </section>
     )
   }
-  if (isLoading || !state) return <AppLoader label="Loading notification" />
+  if (isLoading || !state) return <AppLoader fullscreen label="Loading notification" />
 
   const notification = state.notifications.find(({ id }) => id === notificationId)
   const alert = notification
@@ -85,7 +85,7 @@ export function NotificationPage() {
         ) : null}
         {notification.channels.includes('push') ? (
           <NotificationPreview channel="Push" title="Your reward seats are ready">
-            {inventory.origin} to {inventory.destination} matched your Reward Seat Watch.
+            {inventory.origin} to {inventory.destination} matched your Red Seat Alert.
           </NotificationPreview>
         ) : null}
       </div>
@@ -112,6 +112,6 @@ function NotificationPreview({
 }
 
 function parseBookingDeepLink(deepLink: string) {
-  const params = new URL(deepLink, 'https://reward-seat-watch.local').searchParams
+  const params = new URL(deepLink, 'https://red-seat-alert.local').searchParams
   return parseBookingSearch(params)
 }

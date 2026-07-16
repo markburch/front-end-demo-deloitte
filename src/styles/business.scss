@@ -32,22 +32,34 @@
 
 .business-brand {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 0.85rem;
   text-decoration: none;
 }
 
-.business-brand span {
-  font-size: 1.1rem;
+.business-brand__logo {
+  display: block;
+  width: 3.5rem;
+  flex: 0 0 auto;
+}
+
+.business-brand__copy {
+  display: grid;
+  gap: 0.15rem;
+  padding-left: 0.85rem;
+  border-left: 0.0625rem solid #777079;
 }
 
 .business-brand strong {
-  padding-left: 0.85rem;
-  border-left: 0.0625rem solid #777079;
-  color: #d2cbd3;
-  font-size: 0.78rem;
-  letter-spacing: 0.1em;
+  color: #fff;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.business-brand small {
+  color: #d2cbd3;
+  font-size: 0.72rem;
 }
 
 .business-nav {
@@ -796,7 +808,11 @@
     min-height: 4.2rem;
   }
 
-  .business-brand strong {
+  .business-brand__logo {
+    width: 3rem;
+  }
+
+  .business-brand small {
     display: none;
   }
 

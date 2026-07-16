@@ -78,7 +78,7 @@ describe('application accessibility', () => {
   test('keeps business charts textual, demand results keyboard reachable, and navigation client-side', async () => {
     renderRoute('/business')
 
-    expect(await screen.findByRole('heading', { name: /reward seat watch intelligence/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /red seat alert intelligence/i })).toBeInTheDocument()
     expect(screen.getAllByRole('main')).toHaveLength(1)
     expect(screen.getByRole('navigation', { name: /business intelligence/i })).toBeInTheDocument()
 

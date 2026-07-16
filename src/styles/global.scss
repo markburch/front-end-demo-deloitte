@@ -8,6 +8,7 @@
 @import '@vaad1st/component.atom.badge/dist/index.css';
 @import '@vaad1st/component.atom.typography/dist/index.css';
 @import '@vaad1st/component.atom.button/dist/index.css';
+@import '@vaad1st/component.atom.carrier-logo/dist/index.css';
 
 * {
   box-sizing: border-box;
@@ -35,6 +36,15 @@ body {
   display: grid;
   min-height: 10rem;
   place-items: center;
+}
+
+.app-loader--fullscreen {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  min-height: 100vh;
+  background: var(--watch-canvas);
+  pointer-events: auto;
 }
 
 .route-placeholder {

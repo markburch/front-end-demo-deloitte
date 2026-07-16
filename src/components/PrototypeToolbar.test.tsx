@@ -58,7 +58,7 @@ describe('PrototypeToolbar', () => {
     expect(await screen.findByText(/prototype controls/i)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /reset demo/i }))
 
-    const dialog = screen.getByRole('dialog', { name: /reset reward seat watch demo/i })
+    const dialog = screen.getByRole('dialog', { name: /reset red seat alert demo/i })
     expect(within(dialog).getByText(/replace all current demo changes/i)).toBeInTheDocument()
     fireEvent.click(within(dialog).getByRole('button', { name: /yes, reset demo/i }))
 

@@ -16,7 +16,7 @@ const activeStatuses = new Set(['Watching', 'Match found'])
 export function AlertsPage() {
   const { state, isLoading, error, refresh } = useRewardWatch()
 
-  if (isLoading) return <AppLoader label="Loading reward seat alerts" />
+  if (isLoading) return <AppLoader fullscreen label="Loading Red Seat Alert" />
   if (error || !state) {
     return (
       <section className="customer-error" role="alert">
@@ -67,7 +67,7 @@ export function AlertsPage() {
       <aside className="business-switcher">
         <div>
           <span>INTERNAL DEMO</span>
-          <strong>See what Reward Seat Watch reveals about demand</strong>
+          <strong>See what Red Seat Alert reveals about demand</strong>
         </div>
         <a href="/business">Switch to business experience →</a>
       </aside>

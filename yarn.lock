@@ -1293,6 +1293,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@vaad1st/component.atom.carrier-logo@npm:6.5.13":
+  version: 6.5.13
+  resolution: "@vaad1st/component.atom.carrier-logo@npm:6.5.13::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40vaad1st%2Fcomponent.atom.carrier-logo%2F6.5.13%2F5ece1c941f14a67fa6657e569458831fa5e7f8a6"
+  dependencies:
+    "@vaad1st/shared.design-tokens": "npm:5.8.1"
+    "@vaad1st/shared.theming": "npm:7.5.12"
+    "@vaad1st/shared.ts-interfaces": "npm:4.5.3"
+    classnames: "npm:^2.5.1"
+    fast-glob: "npm:^3.3.3"
+    handlebars: "npm:^4.7.9"
+  peerDependencies:
+    react: ^18.2.0
+    react-dom: ^18.2.0
+  checksum: 10c0/8381c12bb113fa39b3860b3dec91cfcda9aaafe796a1bc5b8b7788aeb8eddbc3f55a6314135e4b075ea4533b016b676634110870586d30746ea0c6c74ca53c4e
+  languageName: node
+  linkType: hard
+
 "@vaad1st/component.atom.checkbox@npm:8.5.15":
   version: 8.5.15
   resolution: "@vaad1st/component.atom.checkbox@npm:8.5.15::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40vaad1st%2Fcomponent.atom.checkbox%2F8.5.15%2F3a19b5bf5a91a404663cef861e17cb77bdb062b4"
@@ -2769,26 +2786,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"redent@npm:^3.0.0":
-  version: 3.0.0
-  resolution: "redent@npm:3.0.0"
-  dependencies:
-    indent-string: "npm:^4.0.0"
-    strip-indent: "npm:^3.0.0"
-  checksum: 10c0/d64a6b5c0b50eb3ddce3ab770f866658a2b9998c678f797919ceb1b586bab9259b311407280bd80b804e2a7c7539b19238ae6a2a20c843f1a7fcff21d48c2eae
-  languageName: node
-  linkType: hard
-
-"reusify@npm:^1.0.4":
-  version: 1.1.0
-  resolution: "reusify@npm:1.1.0"
-  checksum: 10c0/4eff0d4a5f9383566c7d7ec437b671cc51b25963bd61bf127c3f3d3f68e44a026d99b8d2f1ad344afff8d278a8fe70a8ea092650a716d22287e8bef7126bb2fa
-  languageName: node
-  linkType: hard
-
-"reward-seat-watch@workspace:.":
+"red-seat-alert@workspace:.":
   version: 0.0.0-use.local
-  resolution: "reward-seat-watch@workspace:."
+  resolution: "red-seat-alert@workspace:."
   dependencies:
     "@tanstack/react-router": "npm:^1.132.47"
     "@testing-library/dom": "npm:^10.4.0"
@@ -2799,6 +2799,7 @@ __metadata:
     "@types/react-dom": "npm:^19.0.0"
     "@vaad1st/component.atom.badge": "npm:7.5.14"
     "@vaad1st/component.atom.button": "npm:6.5.14"
+    "@vaad1st/component.atom.carrier-logo": "npm:6.5.13"
     "@vaad1st/component.atom.checkbox": "npm:8.5.15"
     "@vaad1st/component.atom.radio": "npm:7.5.15"
     "@vaad1st/component.atom.select-field": "npm:5.5.15"
@@ -2822,6 +2823,23 @@ __metadata:
     zod: "npm:^3.25.0"
   languageName: unknown
   linkType: soft
+
+"redent@npm:^3.0.0":
+  version: 3.0.0
+  resolution: "redent@npm:3.0.0"
+  dependencies:
+    indent-string: "npm:^4.0.0"
+    strip-indent: "npm:^3.0.0"
+  checksum: 10c0/d64a6b5c0b50eb3ddce3ab770f866658a2b9998c678f797919ceb1b586bab9259b311407280bd80b804e2a7c7539b19238ae6a2a20c843f1a7fcff21d48c2eae
+  languageName: node
+  linkType: hard
+
+"reusify@npm:^1.0.4":
+  version: 1.1.0
+  resolution: "reusify@npm:1.1.0"
+  checksum: 10c0/4eff0d4a5f9383566c7d7ec437b671cc51b25963bd61bf127c3f3d3f68e44a026d99b8d2f1ad344afff8d278a8fe70a8ea092650a716d22287e8bef7126bb2fa
+  languageName: node
+  linkType: hard
 
 "rollup@npm:^4.34.9, rollup@npm:^4.43.0":
   version: 4.62.2

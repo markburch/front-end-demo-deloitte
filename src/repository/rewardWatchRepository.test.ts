@@ -52,7 +52,7 @@ describe('rewardWatchRepository', () => {
 
     snapshot.alerts.length = 0
     expect((await repository.getSnapshot()).alerts.length).toBeGreaterThanOrEqual(18)
-    expect(storage.getItem('reward-seat-watch:v1')).not.toBeNull()
+    expect(storage.getItem('red-seat-alert:v1')).not.toBeNull()
   })
 
   it('persists create, update, and cancel mutations for new repository instances', async () => {
@@ -154,25 +154,25 @@ describe('rewardWatchRepository', () => {
 
   it('replaces structurally invalid versioned storage with the seed', async () => {
     storage.setItem(
-      'reward-seat-watch:v1',
+      'red-seat-alert:v1',
       JSON.stringify({ version: 1, alerts: [] }),
     )
 
     const repository = createRewardWatchRepository(storage, { delayMs: 0 })
 
     expect(await repository.getSnapshot()).toEqual(createSeedState())
-    expect(JSON.parse(storage.getItem('reward-seat-watch:v1') ?? '{}')).toEqual(
+    expect(JSON.parse(storage.getItem('red-seat-alert:v1') ?? '{}')).toEqual(
       createSeedState(),
     )
   })
 
   it('replaces malformed JSON and persists the deterministic seed', async () => {
-    storage.setItem('reward-seat-watch:v1', '{not valid json')
+    storage.setItem('red-seat-alert:v1', '{not valid json')
 
     const repository = createRewardWatchRepository(storage, { delayMs: 0 })
 
     expect(await repository.getSnapshot()).toEqual(createSeedState())
-    expect(JSON.parse(storage.getItem('reward-seat-watch:v1') ?? '{}')).toEqual(
+    expect(JSON.parse(storage.getItem('red-seat-alert:v1') ?? '{}')).toEqual(
       createSeedState(),
     )
   })
@@ -188,7 +188,7 @@ describe('rewardWatchRepository', () => {
       returnStart: '2099-01-08',
       returnEnd: '2099-01-10',
     }
-    storage.setItem('reward-seat-watch:v1', JSON.stringify(legacy))
+    storage.setItem('red-seat-alert:v1', JSON.stringify(legacy))
 
     const repository = createRewardWatchRepository(storage, { delayMs: 0 })
 
@@ -205,7 +205,7 @@ describe('rewardWatchRepository', () => {
   ])('replaces stored state with an invalid %s', async (_label, corrupt) => {
     const corrupted = createSeedState()
     corrupt(corrupted)
-    storage.setItem('reward-seat-watch:v1', JSON.stringify(corrupted))
+    storage.setItem('red-seat-alert:v1', JSON.stringify(corrupted))
 
     const repository = createRewardWatchRepository(storage, { delayMs: 0 })
 
@@ -310,6 +310,22 @@ describe('rewardWatchRepository', () => {
     await repository.reset()
 
     expect(await repository.getSnapshot()).toEqual(createSeedState())
+  })
+
+  it('ignores the old product key and seeds the new key without migration', async () => {
+    const oldState = createSeedState()
+    oldState.alerts = []
+    storage.setItem('reward-seat-watch:v1', JSON.stringify(oldState))
+
+    const repository = createRewardWatchRepository(storage, { delayMs: 0 })
+
+    expect(await repository.getSnapshot()).toEqual(createSeedState())
+    expect(JSON.parse(storage.getItem('red-seat-alert:v1') ?? '{}')).toEqual(
+      createSeedState(),
+    )
+    expect(JSON.parse(storage.getItem('reward-seat-watch:v1') ?? '{}')).toEqual(
+      oldState,
+    )
   })
 
   it('seeds complete booking deep links for return alerts', () => {

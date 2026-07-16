@@ -25,7 +25,7 @@ export function CustomerShell({ children }: PropsWithChildren) {
       <section className="flying-club-hero">
         <ContainerComponent className="flying-club-hero__inner">
           <p>Flying Club</p>
-          <h1>Reward Seat Watch</h1>
+          <h1>Red Seat Alert</h1>
           <p>Welcome back{member ? `, ${member.firstName}` : ''}. We’ll keep watch while you plan what’s next.</p>
         </ContainerComponent>
       </section>
@@ -36,7 +36,7 @@ export function CustomerShell({ children }: PropsWithChildren) {
           <div className="account-nav__links">
             <a href="#account-summary">Account summary</a>
             <a href="#activity">Points activity</a>
-            <a href="/" aria-current="page">Reward Seat Watch</a>
+            <a href="/" aria-current="page">Red Seat Alert</a>
             <a href="#preferences">Preferences</a>
           </div>
         </nav>

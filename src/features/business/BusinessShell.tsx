@@ -1,3 +1,4 @@
+import { CarrierLogoComponent } from '@vaad1st/component.atom.carrier-logo'
 import { Link } from '@tanstack/react-router'
 import type { PropsWithChildren } from 'react'
 
@@ -9,10 +10,16 @@ export function BusinessShell({ children }: PropsWithChildren) {
     <div className="business-shell">
       <header className="business-header">
         <div className="business-header__utility">
-          <Link className="business-brand" to="/business" aria-label="Virgin Atlantic reward intelligence home">
-            <span className="business-brand__mark">VA</span>
-            <span>
-              <strong>Reward intelligence</strong>
+          <Link className="business-brand" to="/business" aria-label="Virgin Atlantic Red Seat Alert intelligence home">
+            <CarrierLogoComponent
+              aria-hidden="true"
+              className="business-brand__logo"
+              code="VS"
+              optimised
+              testId="business-carrier-logo"
+            />
+            <span className="business-brand__copy">
+              <strong>Red Seat Alert intelligence</strong>
               <small>Commercial decision workspace</small>
             </span>
           </Link>

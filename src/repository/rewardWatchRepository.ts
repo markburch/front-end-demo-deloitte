@@ -16,7 +16,7 @@ import type {
   RewardWatchState,
 } from '../domain/types'
 
-const STORAGE_KEY = 'reward-seat-watch:v1'
+const STORAGE_KEY = 'red-seat-alert:v1'
 const DEFAULT_DELAY_MS = 280
 
 interface RepositoryOptions {

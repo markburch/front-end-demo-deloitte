@@ -1,4 +1,4 @@
-# Reward Seat Watch demo
+# Red Seat Alert demo
 
 A local Virgin Atlantic prototype connecting a Flying Club reward-seat alert journey with internal demand and CRM intelligence. All data, availability, notifications, and bookings are simulated in the browser.
 
@@ -44,7 +44,7 @@ yarn build
 ## Demo walkthrough
 
 1. Open `/` as Amelia, a simulated Flying Club member.
-2. Create an alert with a route, date window, cabin, party size, matching flexibility, and at least one service notification channel.
+2. Create an alert with a route, travel date, cabin, party size, matching flexibility, and at least one service notification channel.
 3. Edit the alert, then simulate an exact or eligible alternative match from its detail page.
 4. Inspect the notification preview and select **Book now**.
 5. Add optional seat or bag ancillaries and complete the simulated booking.

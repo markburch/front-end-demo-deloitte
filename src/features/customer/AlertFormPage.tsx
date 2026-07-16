@@ -25,7 +25,7 @@ export function AlertFormPage({ mode }: AlertFormPageProps) {
       </section>
     )
   }
-  if (isLoading || !state) return <AppLoader label="Loading alert form" />
+  if (isLoading || !state) return <AppLoader fullscreen label="Loading alert form" />
 
   const existing = mode === 'edit'
     ? state.alerts.find(({ id }) => id === params.alertId)
@@ -66,7 +66,7 @@ export function AlertFormPage({ mode }: AlertFormPageProps) {
 
   return (
     <div className="alert-editor">
-      <p className="page-eyebrow">Reward Seat Watch</p>
+      <p className="page-eyebrow">Red Seat Alert</p>
       <h1>{mode === 'create' ? 'Create a reward seat alert' : 'Edit reward seat alert'}</h1>
       <p className="page-intro">
         We’ll monitor reward availability and let you know when an eligible match appears.
@@ -88,7 +88,7 @@ export function AlertFormPage({ mode }: AlertFormPageProps) {
 export function AlertNotFound() {
   return (
     <section className="not-found-state">
-      <p className="page-eyebrow">Reward Seat Watch</p>
+      <p className="page-eyebrow">Red Seat Alert</p>
       <h1>Alert not found</h1>
       <p>This alert may have been permanently deleted or the link may be incorrect.</p>
       <a href="/">Back to your alerts</a>

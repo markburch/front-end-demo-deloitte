@@ -36,7 +36,7 @@ export function BookingPage() {
       </section>
     )
   }
-  if (isLoading || !state) return <AppLoader label="Loading reward booking" />
+  if (isLoading || !state) return <AppLoader fullscreen label="Loading reward booking" />
 
   const notification = state.notifications.find(({ id }) => id === search.notificationId)
   const alert = notification
@@ -77,7 +77,7 @@ export function BookingPage() {
         <p className="page-eyebrow">Simulated booking</p>
         <h1>Booking confirmed</h1>
         <StatusBadge status="Booked" />
-        <p>Your reward flight is now linked to this Reward Seat Watch alert.</p>
+        <p>Your reward flight is now linked to this Red Seat Alert.</p>
         <div className="booking-confirmation__actions">
           <a href={`/alerts/${alert.id}`}>View your alert</a>
           <Link to="/business">Open business overview</Link>

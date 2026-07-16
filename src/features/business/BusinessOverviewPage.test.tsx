@@ -1,6 +1,27 @@
 import { RouterProvider, createMemoryHistory } from '@tanstack/react-router'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
+
+vi.mock('@vaad1st/component.atom.carrier-logo', () => ({
+  CarrierLogoComponent: ({
+    code,
+    optimised,
+    testId,
+    ...props
+  }: {
+    code: string
+    optimised?: boolean
+    testId?: string
+    'aria-hidden'?: boolean | 'true' | 'false'
+  }) => (
+    <span
+      data-testid={testId}
+      data-code={code}
+      data-optimised={String(optimised)}
+      {...props}
+    />
+  ),
+}))
 
 import type { RewardWatchRepository } from '../../domain/types'
 import { createRewardWatchRepository } from '../../repository/rewardWatchRepository'
@@ -31,7 +52,7 @@ describe('business overview', () => {
 
     expect(await screen.findByTestId('tailfin-loader-business-overview')).toBeInTheDocument()
     releaseLoad()
-    expect(await screen.findByRole('heading', { name: /reward seat watch intelligence/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /red seat alert intelligence/i })).toBeInTheDocument()
 
     expect(metric('Total alerts')).toHaveTextContent('20')
     expect(metric('Active alerts')).toHaveTextContent('11')
@@ -61,7 +82,7 @@ describe('business overview', () => {
     })
     render(<RouterProvider router={router} />)
 
-    expect(await screen.findByRole('heading', { name: /reward seat watch intelligence/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /red seat alert intelligence/i })).toBeInTheDocument()
     expect(metric('Bookings')).toHaveTextContent('3')
 
     await act(() =>
@@ -86,7 +107,7 @@ describe('business overview', () => {
     })
     render(<RouterProvider router={router} />)
 
-    expect(await screen.findByRole('heading', { name: /reward seat watch intelligence/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /red seat alert intelligence/i })).toBeInTheDocument()
     let clientHandled = false
     const captureNavigation = (event: MouseEvent) => {
       clientHandled = event.defaultPrevented
@@ -99,8 +120,37 @@ describe('business overview', () => {
     expect(clientHandled).toBe(true)
   })
 
+  test('uses the official carrier logo in the client-side business home link', async () => {
+    const repository = createRewardWatchRepository(createMemoryStorage(), { delayMs: 0 })
+    const router = createAppRouter({
+      repository,
+      history: createMemoryHistory({ initialEntries: ['/business/demand'] }),
+    })
+    render(<RouterProvider router={router} />)
+
+    expect(await screen.findByRole('heading', { name: /reward demand explorer/i })).toBeInTheDocument()
+    const homeLink = screen.getByRole('link', {
+      name: 'Virgin Atlantic Red Seat Alert intelligence home',
+    })
+    const logo = within(homeLink).getByTestId('business-carrier-logo')
+    expect(logo).toHaveAttribute('data-code', 'VS')
+    expect(logo).toHaveAttribute('data-optimised', 'true')
+    expect(logo).toHaveAttribute('aria-hidden', 'true')
+
+    let clientHandled = false
+    const captureNavigation = (event: MouseEvent) => {
+      clientHandled = event.defaultPrevented
+      event.preventDefault()
+    }
+    document.addEventListener('click', captureNavigation)
+    fireEvent.click(homeLink)
+    document.removeEventListener('click', captureNavigation)
+
+    expect(clientHandled).toBe(true)
+  })
+
   test.each([
-    ['/business', /reward seat watch intelligence/i],
+    ['/business', /red seat alert intelligence/i],
     ['/business/demand', /reward demand explorer/i],
   ])('recovers an initial repository read on %s', async (path, expectedHeading) => {
     const repository = failFirstSnapshot()

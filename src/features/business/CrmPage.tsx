@@ -14,7 +14,7 @@ export function CrmPage() {
 
   if (error) return <BusinessError message={error.message} onRetry={() => void refresh()} />
   if (isLoading || !state) {
-    return <AppLoader label="Loading CRM opportunities" testId="tailfin-loader-business-crm" />
+    return <AppLoader fullscreen label="Loading CRM opportunities" testId="tailfin-loader-business-crm" />
   }
 
   const segments = selectCrmSegments(state)

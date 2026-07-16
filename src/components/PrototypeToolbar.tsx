@@ -37,7 +37,7 @@ export function PrototypeToolbar() {
       )}
       <ConfirmDialog
         isOpen={isConfirming}
-        title="Reset Reward Seat Watch demo"
+        title="Reset Red Seat Alert demo"
         description="This will replace all current demo changes with the original alerts, matches and bookings."
         confirmLabel="Yes, reset demo"
         onClose={() => setIsConfirming(false)}

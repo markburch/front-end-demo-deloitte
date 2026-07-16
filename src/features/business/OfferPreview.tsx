@@ -29,7 +29,7 @@ const messages: Record<string, { subject: string; push: string; rationale: strin
   },
   'repeat-non-bookers': {
     subject: '{firstName}, let us help unlock your next reward trip',
-    push: 'Need a hand turning your reward watch into a booking?',
+    push: 'Need a hand turning your Red Seat Alert into a booking?',
     rationale: 'Repeated active watches without bookings indicate a need for support.',
   },
   'low-points-high-intent': {
@@ -40,7 +40,7 @@ const messages: Record<string, { subject: string; push: string; rationale: strin
 }
 
 const defaultMessage = {
-  subject: '{firstName}, explore more from your reward watch',
+  subject: '{firstName}, explore more from your Red Seat Alert',
   push: 'See a relevant Flying Club offer inspired by your active reward search.',
   rationale: 'Active reward intent provides a timely, relevant trigger for this preview.',
 }

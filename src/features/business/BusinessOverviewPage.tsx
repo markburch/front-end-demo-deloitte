@@ -28,6 +28,7 @@ export function BusinessOverviewPage() {
   if (isLoading || !state) {
     return (
       <AppLoader
+        fullscreen
         label="Loading business reward intelligence"
         testId="tailfin-loader-business-overview"
       />
@@ -46,8 +47,8 @@ export function BusinessOverviewPage() {
     <div className="business-page business-overview">
       <header className="business-page__heading">
         <div>
-          <p className="business-eyebrow">Reward Seat Watch / Live prototype</p>
-          <h1>Reward Seat Watch intelligence</h1>
+          <p className="business-eyebrow">Red Seat Alert / Live prototype</p>
+          <h1>Red Seat Alert intelligence</h1>
           <p>Turn unfulfilled member searches into inventory, CRM and revenue decisions.</p>
         </div>
         <span className="business-page__stamp">Data refreshed from shared demo store</span>
