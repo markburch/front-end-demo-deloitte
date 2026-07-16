@@ -18,27 +18,17 @@ export function validateAlertDraft(
     errors.destination = 'Origin and destination airports must be different.'
   }
 
-  if (!draft.outboundStart) {
-    errors.outboundStart = 'Choose an outbound start date.'
-  } else if (draft.outboundStart < today) {
-    errors.outboundStart = 'Outbound travel cannot be in the past.'
-  }
-  if (!draft.outboundEnd) {
-    errors.outboundEnd = 'Choose an outbound end date.'
-  } else if (draft.outboundStart && draft.outboundEnd < draft.outboundStart) {
-    errors.outboundEnd = 'Outbound end date must be on or after the start date.'
+  if (!draft.outboundDate) {
+    errors.outboundDate = 'Choose an outbound date.'
+  } else if (draft.outboundDate < today) {
+    errors.outboundDate = 'Outbound travel cannot be in the past.'
   }
 
   if (draft.journeyType === 'return') {
-    if (!draft.returnStart) {
-      errors.returnStart = 'Choose a return start date.'
-    } else if (draft.outboundEnd && draft.returnStart < draft.outboundEnd) {
-      errors.returnStart = 'Return travel must be after outbound travel.'
-    }
-    if (!draft.returnEnd) {
-      errors.returnEnd = 'Choose a return end date.'
-    } else if (draft.returnStart && draft.returnEnd < draft.returnStart) {
-      errors.returnEnd = 'Return end date must be on or after the start date.'
+    if (!draft.returnDate) {
+      errors.returnDate = 'Choose a return date.'
+    } else if (draft.outboundDate && draft.returnDate < draft.outboundDate) {
+      errors.returnDate = 'Return travel must be on or after outbound travel.'
     }
   }
 

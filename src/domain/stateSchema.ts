@@ -45,10 +45,8 @@ const alertSchema = z
     origin: z.string(),
     destination: z.string(),
     journeyType: z.enum(['one-way', 'return']),
-    outboundStart: isoDateSchema,
-    outboundEnd: isoDateSchema,
-    returnStart: isoDateSchema.optional(),
-    returnEnd: isoDateSchema.optional(),
+    outboundDate: isoDateSchema,
+    returnDate: isoDateSchema.optional(),
     cabin: cabinSchema,
     seats: z.number().int(),
     flexibility: z

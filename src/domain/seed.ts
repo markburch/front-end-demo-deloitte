@@ -97,16 +97,14 @@ const alertData: Array<
 ]
 
 const alerts: RewardAlert[] = alertData.map(
-  ([id, memberId, origin, destination, outboundStart, cabin, seats, status, created]) => ({
+  ([id, memberId, origin, destination, outboundDate, cabin, seats, status, created]) => ({
     id,
     memberId,
     origin,
     destination,
     journeyType: 'return',
-    outboundStart,
-    outboundEnd: outboundStart,
-    returnStart: addDays(outboundStart, 7),
-    returnEnd: addDays(outboundStart, 9),
+    outboundDate,
+    returnDate: addDays(outboundDate, 7),
     cabin,
     seats,
     flexibility: {
@@ -145,8 +143,8 @@ const inventoryEvents: InventoryEvent[] = matchedAlertIds.map((alertId, index) =
     id: `inventory-${index + 1}`,
     origin: alert.origin,
     destination: alert.destination,
-    outboundDate: alert.outboundStart,
-    returnDate: alert.returnStart,
+    outboundDate: alert.outboundDate,
+    returnDate: alert.returnDate,
     cabin: alert.cabin,
     seatCount: alert.seats,
     pointsPrice: [115_000, 135_000, 88_000, 85_000, 145_000, 35_000][index],
@@ -174,7 +172,7 @@ const notifications: Notification[] = matchedAlertIds.map((alertId, index) => {
     matchId: `match-${index + 1}`,
     channels: alert.notifications.push ? ['email', 'push'] : ['email'],
     deliveryState: 'delivered',
-    deepLink: `/book?notificationId=notification-${index + 1}&alertId=${alert.id}&origin=${alert.origin}&destination=${alert.destination}&outbound=${alert.outboundStart}&return=${alert.returnStart}&cabin=${encodeURIComponent(alert.cabin)}&seats=${alert.seats}`,
+    deepLink: `/book?notificationId=notification-${index + 1}&alertId=${alert.id}&origin=${alert.origin}&destination=${alert.destination}&outbound=${alert.outboundDate}&return=${alert.returnDate}&cabin=${encodeURIComponent(alert.cabin)}&seats=${alert.seats}`,
     createdAt: `2026-07-${String(index + 2).padStart(2, '0')}T10:01:00.000Z`,
   }
 })

@@ -92,7 +92,7 @@ function stateWithFilteredAlerts(
       (alert.status === 'Watching' || alert.status === 'Match found') &&
       (!filters.route || filters.route === route) &&
       (!filters.cabin || filters.cabin === alert.cabin) &&
-      (!filters.month || filters.month === alert.outboundStart.slice(0, 7))
+      (!filters.month || filters.month === alert.outboundDate.slice(0, 7))
     )
   })
   return { ...state, alerts }

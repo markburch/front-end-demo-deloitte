@@ -109,9 +109,9 @@ export function AlertDetailPage() {
       <dl className="settings-grid">
         <Setting label="Route" value={`${alert.origin} to ${alert.destination}`} />
         <Setting label="Journey" value={alert.journeyType === 'return' ? 'Return' : 'One-way'} />
-        <Setting label="Outbound dates" value={formatRange(alert.outboundStart, alert.outboundEnd)} />
-        {alert.journeyType === 'return' && alert.returnStart && alert.returnEnd ? (
-          <Setting label="Return dates" value={formatRange(alert.returnStart, alert.returnEnd)} />
+        <Setting label="Outbound date" value={formatDate(alert.outboundDate)} />
+        {alert.journeyType === 'return' && alert.returnDate ? (
+          <Setting label="Return date" value={formatDate(alert.returnDate)} />
         ) : null}
         <Setting label="Cabin" value={alert.cabin} />
         <Setting label="Party" value={`${alert.seats} seat${alert.seats === 1 ? '' : 's'}`} />
@@ -197,8 +197,8 @@ function Setting({ label, value }: { label: string; value: string }) {
   )
 }
 
-function formatRange(start: string, end: string) {
-  return `${format(parseISO(start), 'd MMM yyyy')} to ${format(parseISO(end), 'd MMM yyyy')}`
+function formatDate(value: string) {
+  return format(parseISO(value), 'd MMM yyyy')
 }
 
 function notificationText(alert: RewardAlert) {

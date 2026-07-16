@@ -172,64 +172,37 @@ export function AlertForm({
               setDraft((current) => ({
                 ...current,
                 journeyType: 'one-way',
-                returnStart: undefined,
-                returnEnd: undefined,
+                returnDate: undefined,
               }))
             }
           />
         </fieldset>
         <div className="form-grid form-grid--two">
-          <FieldError field="outboundStart" errors={errors}>
+          <FieldError field="outboundDate" errors={errors}>
             <TextFieldComponent
-              id="outbound-start"
+              id="outbound-date"
               type="date"
-              label="Outbound start"
+              label="Outbound date"
               min={today}
-              value={draft.outboundStart}
-              hasError={Boolean(errors.outboundStart)}
-              aria-describedby={describedBy('outboundStart')}
-              onChange={(event) => updateField('outboundStart', event.target.value)}
-            />
-          </FieldError>
-          <FieldError field="outboundEnd" errors={errors}>
-            <TextFieldComponent
-              id="outbound-end"
-              type="date"
-              label="Outbound end"
-              min={draft.outboundStart || today}
-              value={draft.outboundEnd}
-              hasError={Boolean(errors.outboundEnd)}
-              aria-describedby={describedBy('outboundEnd')}
-              onChange={(event) => updateField('outboundEnd', event.target.value)}
+              value={draft.outboundDate}
+              hasError={Boolean(errors.outboundDate)}
+              aria-describedby={describedBy('outboundDate')}
+              onChange={(event) => updateField('outboundDate', event.target.value)}
             />
           </FieldError>
           {draft.journeyType === 'return' ? (
-            <>
-              <FieldError field="returnStart" errors={errors}>
-                <TextFieldComponent
-                  id="return-start"
-                  type="date"
-                  label="Return start"
-                  min={draft.outboundEnd || today}
-                  value={draft.returnStart ?? ''}
-                  hasError={Boolean(errors.returnStart)}
-                  aria-describedby={describedBy('returnStart')}
-                  onChange={(event) => updateField('returnStart', event.target.value)}
-                />
-              </FieldError>
-              <FieldError field="returnEnd" errors={errors}>
-                <TextFieldComponent
-                  id="return-end"
-                  type="date"
-                  label="Return end"
-                  min={draft.returnStart || draft.outboundEnd || today}
-                  value={draft.returnEnd ?? ''}
-                  hasError={Boolean(errors.returnEnd)}
-                  aria-describedby={describedBy('returnEnd')}
-                  onChange={(event) => updateField('returnEnd', event.target.value)}
-                />
-              </FieldError>
-            </>
+            <FieldError field="returnDate" errors={errors}>
+              <TextFieldComponent
+                id="return-date"
+                type="date"
+                label="Return date"
+                min={draft.outboundDate || today}
+                value={draft.returnDate ?? ''}
+                hasError={Boolean(errors.returnDate)}
+                aria-describedby={describedBy('returnDate')}
+                onChange={(event) => updateField('returnDate', event.target.value)}
+              />
+            </FieldError>
           ) : null}
         </div>
       </section>
@@ -377,7 +350,7 @@ function FieldError({ field, errors, children }: FieldErrorProps) {
 
 function normalizeDraft(draft: AlertDraft): AlertDraft {
   if (draft.journeyType === 'return') return draft
-  return { ...draft, returnStart: undefined, returnEnd: undefined }
+  return { ...draft, returnDate: undefined }
 }
 
 export function createDefaultAlertDraft(): AlertDraft {
@@ -385,10 +358,8 @@ export function createDefaultAlertDraft(): AlertDraft {
     origin: '',
     destination: '',
     journeyType: 'return',
-    outboundStart: '',
-    outboundEnd: '',
-    returnStart: '',
-    returnEnd: '',
+    outboundDate: '',
+    returnDate: '',
     cabin: 'Economy',
     seats: 1,
     flexibility: {

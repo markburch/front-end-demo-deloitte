@@ -57,10 +57,8 @@ export interface AlertDraft {
   origin: string
   destination: string
   journeyType: JourneyType
-  outboundStart: string
-  outboundEnd: string
-  returnStart?: string
-  returnEnd?: string
+  outboundDate: string
+  returnDate?: string
   cabin: Cabin
   seats: number
   flexibility: AlertFlexibility

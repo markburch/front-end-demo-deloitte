@@ -49,7 +49,7 @@ export function getMatchScenarios(
       alert.flexibility.dateWindowDays > 0
         ? `Within your ${alert.flexibility.dateWindowDays}-day date flexibility.`
         : 'Enable date flexibility to use this option.',
-      { ...exact, outboundDate: addDays(alert.outboundStart, 1) },
+      { ...exact, outboundDate: addDays(alert.outboundDate, 1) },
     ),
     scenario(
       'nearby-airport',
@@ -129,8 +129,8 @@ function inventoryFromAlert(alert: RewardAlert): MatchScenarioInventory {
   return {
     origin: alert.origin,
     destination: alert.destination,
-    outboundDate: alert.outboundStart,
-    returnDate: alert.returnStart,
+    outboundDate: alert.outboundDate,
+    returnDate: alert.returnDate,
     cabin: alert.cabin,
     seats: alert.seats,
   }

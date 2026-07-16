@@ -83,6 +83,8 @@ describe('getMatchScenarios', () => {
       inventory: {
         origin: baseAlert.origin,
         destination: baseAlert.destination,
+        outboundDate: baseAlert.outboundDate,
+        returnDate: baseAlert.returnDate,
         cabin: baseAlert.cabin,
         seats: baseAlert.seats,
       },
@@ -124,6 +126,7 @@ describe('getMatchScenarios', () => {
     )
 
     expect(byType['nearby-date'].inventory.outboundDate).toBe('2026-10-11')
+    expect(byType['nearby-date'].inventory.returnDate).toBe(baseAlert.returnDate)
     expect(byType['nearby-airport'].inventory.destination).toBe('EWR')
     expect(byType['alternative-cabin'].inventory.cabin).toBe('Premium')
     expect(byType['split-seat'].inventory.seats).toBe(2)

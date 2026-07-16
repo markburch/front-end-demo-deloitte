@@ -27,7 +27,7 @@ export function AlertCard({ alert, airports }: AlertCardProps) {
       <dl className="alert-card__metadata">
         <div>
           <dt>Travel</dt>
-          <dd>{formatDateRange(alert.outboundStart, alert.outboundEnd)}</dd>
+          <dd>{formatDate(alert.outboundDate)}</dd>
         </div>
         <div>
           <dt>Cabin</dt>
@@ -45,8 +45,6 @@ export function AlertCard({ alert, airports }: AlertCardProps) {
   )
 }
 
-function formatDateRange(start: string, end: string) {
-  const formattedStart = format(parseISO(start), 'd MMM yyyy')
-  if (start === end) return formattedStart
-  return `${formattedStart} – ${format(parseISO(end), 'd MMM yyyy')}`
+function formatDate(value: string) {
+  return format(parseISO(value), 'd MMM yyyy')
 }

@@ -9,10 +9,8 @@ const validDraft: AlertDraft = {
   origin: 'LHR',
   destination: 'JFK',
   journeyType: 'return',
-  outboundStart: '2026-10-10',
-  outboundEnd: '2026-10-12',
-  returnStart: '2026-10-18',
-  returnEnd: '2026-10-20',
+  outboundDate: '2026-10-10',
+  returnDate: '2026-10-18',
   cabin: 'Premium',
   seats: 2,
   flexibility: {
@@ -31,7 +29,7 @@ describe('AlertForm', () => {
     render(
       <AlertForm
         airports={createSeedState().airports}
-        initialDraft={{ ...validDraft, origin: '', destination: '', outboundStart: '' }}
+        initialDraft={{ ...validDraft, origin: '', destination: '', outboundDate: '' }}
         today="2026-07-15"
         submitLabel="Create alert"
         onSubmit={vi.fn()}
@@ -39,7 +37,9 @@ describe('AlertForm', () => {
     )
 
     expect(screen.getByLabelText(/return journey/i)).toBeChecked()
-    expect(screen.getByLabelText(/return start/i)).toBeInTheDocument()
+    expect(screen.getByLabelText(/^return date$/i)).toBeInTheDocument()
+    expect(screen.queryByLabelText(/outbound end/i)).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/return end/i)).not.toBeInTheDocument()
 
     fireEvent.change(screen.getByLabelText(/origin airport/i), { target: { value: 'LHR' } })
     fireEvent.click(screen.getByRole('button', { name: /create alert/i }))
@@ -51,12 +51,18 @@ describe('AlertForm', () => {
     expect(screen.getByLabelText(/destination airport/i)).toHaveAccessibleDescription(
       /choose a destination airport/i,
     )
-    expect(screen.getByLabelText(/outbound start/i)).toHaveAccessibleDescription(
-      /choose an outbound start date/i,
+    expect(screen.getByLabelText(/^outbound date$/i)).toHaveAccessibleDescription(
+      /choose an outbound date/i,
     )
 
     fireEvent.click(screen.getByLabelText(/one-way journey/i))
-    expect(screen.queryByLabelText(/return start/i)).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/^return date$/i)).not.toBeInTheDocument()
+    fireEvent.click(screen.getByLabelText(/return journey/i))
+    expect(screen.getByLabelText(/^return date$/i)).toHaveValue('')
+    fireEvent.click(screen.getByRole('button', { name: /create alert/i }))
+    expect(screen.getByLabelText(/^return date$/i)).toHaveAccessibleDescription(
+      /choose a return date/i,
+    )
   })
 
   test('requires a service channel but keeps marketing optional', () => {

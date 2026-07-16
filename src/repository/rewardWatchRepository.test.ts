@@ -9,10 +9,8 @@ const validDraft: AlertDraft = {
   origin: 'LHR',
   destination: 'JFK',
   journeyType: 'return',
-  outboundStart: '2026-10-10',
-  outboundEnd: '2026-10-12',
-  returnStart: '2026-10-17',
-  returnEnd: '2026-10-19',
+  outboundDate: '2026-10-10',
+  returnDate: '2026-10-17',
   cabin: 'Premium',
   seats: 2,
   flexibility: {
@@ -168,9 +166,38 @@ describe('rewardWatchRepository', () => {
     )
   })
 
+  it('replaces malformed JSON and persists the deterministic seed', async () => {
+    storage.setItem('reward-seat-watch:v1', '{not valid json')
+
+    const repository = createRewardWatchRepository(storage, { delayMs: 0 })
+
+    expect(await repository.getSnapshot()).toEqual(createSeedState())
+    expect(JSON.parse(storage.getItem('reward-seat-watch:v1') ?? '{}')).toEqual(
+      createSeedState(),
+    )
+  })
+
+  it('replaces legacy range-date records with the deterministic seed', async () => {
+    const legacy = structuredClone(createSeedState()) as unknown as {
+      alerts: Array<Record<string, unknown>>
+    }
+    legacy.alerts[0] = {
+      ...legacy.alerts[0],
+      outboundStart: '2099-01-01',
+      outboundEnd: '2099-01-03',
+      returnStart: '2099-01-08',
+      returnEnd: '2099-01-10',
+    }
+    storage.setItem('reward-seat-watch:v1', JSON.stringify(legacy))
+
+    const repository = createRewardWatchRepository(storage, { delayMs: 0 })
+
+    expect(await repository.getSnapshot()).toEqual(createSeedState())
+  })
+
   it.each([
     ['calendar date', (state: RewardWatchState) => {
-      state.alerts[0].outboundStart = '2026-02-31'
+      state.alerts[0].outboundDate = '2026-02-31'
     }],
     ['timestamp', (state: RewardWatchState) => {
       state.inventoryEvents[0].availableAt = 'not-a-timestamp'

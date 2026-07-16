@@ -99,7 +99,7 @@ export function selectCabinMix(state: RewardWatchState): CabinCount[] {
 }
 
 export function selectDemandByMonth(state: RewardWatchState): MonthDemand[] {
-  return aggregateAlerts(state.alerts, (alert) => alert.outboundStart.slice(0, 7))
+  return aggregateAlerts(state.alerts, (alert) => alert.outboundDate.slice(0, 7))
     .map(({ key, alerts, requestedSeats }) => ({
       month: key,
       alerts,
@@ -128,7 +128,7 @@ export function selectRoutePressure(state: RewardWatchState): DemandRow[] {
   const inventory = new Map<string, number>()
 
   for (const alert of activeAlerts) {
-    const key = demandKey(routeOf(alert), alert.cabin, alert.outboundStart.slice(0, 7))
+    const key = demandKey(routeOf(alert), alert.cabin, alert.outboundDate.slice(0, 7))
     demand.set(key, (demand.get(key) ?? 0) + alert.seats)
   }
   for (const event of state.inventoryEvents) {
