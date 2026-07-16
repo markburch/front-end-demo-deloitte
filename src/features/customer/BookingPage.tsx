@@ -103,9 +103,7 @@ export function BookingPage() {
       ) : null}
 
       <BookingSummary
-        search={search}
-        pointsPrice={inventory.pointsPrice}
-        taxes={inventory.taxes}
+        inventory={inventory}
         fees={BOOKING_FEE}
         ancillaryRevenue={ancillaryRevenue}
       />

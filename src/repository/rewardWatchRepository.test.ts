@@ -137,6 +137,37 @@ describe('rewardWatchRepository', () => {
     expect(subscriber).toHaveBeenCalledTimes(1)
   })
 
+  it('keeps memory and subscribers unchanged when persistence fails', async () => {
+    const repository = createRewardWatchRepository(storage, { delayMs: 0 })
+    const before = await repository.getSnapshot()
+    const subscriber = vi.fn()
+    repository.subscribe(subscriber)
+    vi.spyOn(storage, 'setItem').mockImplementation(() => {
+      throw new Error('Storage unavailable')
+    })
+
+    await expect(repository.createAlert(validDraft)).rejects.toThrow(
+      'Storage unavailable',
+    )
+
+    expect(await repository.getSnapshot()).toEqual(before)
+    expect(subscriber).not.toHaveBeenCalled()
+  })
+
+  it('replaces structurally invalid versioned storage with the seed', async () => {
+    storage.setItem(
+      'reward-seat-watch:v1',
+      JSON.stringify({ version: 1, alerts: [] }),
+    )
+
+    const repository = createRewardWatchRepository(storage, { delayMs: 0 })
+
+    expect(await repository.getSnapshot()).toEqual(createSeedState())
+    expect(JSON.parse(storage.getItem('reward-seat-watch:v1') ?? '{}')).toEqual(
+      createSeedState(),
+    )
+  })
+
   it('rejects ineligible alternatives and creates linked exact-match records', async () => {
     const repository = createRewardWatchRepository(storage, { delayMs: 0 })
     const created = await repository.createAlert(validDraft)

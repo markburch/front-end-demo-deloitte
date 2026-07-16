@@ -3,6 +3,7 @@ import {
   getMatchScenarios,
   type MatchScenarioInventory,
 } from '../domain/matching'
+import { parseRewardWatchState } from '../domain/stateSchema'
 import { validateAlertDraft } from '../domain/validation'
 import type {
   AlertDraft,
@@ -31,8 +32,8 @@ export function createRewardWatchRepository(
   let state = loadState(storage)
   let mutationQueue: Promise<unknown> = Promise.resolve()
 
-  function persist() {
-    storage.setItem(STORAGE_KEY, JSON.stringify(state))
+  function persist(nextState: RewardWatchState) {
+    storage.setItem(STORAGE_KEY, JSON.stringify(nextState))
   }
 
   function notify() {
@@ -50,8 +51,8 @@ export function createRewardWatchRepository(
       await wait()
       const draft = clone(state)
       const value = operation(draft)
+      persist(draft)
       state = draft
-      persist()
       notify()
       return clone(value)
     })
@@ -239,8 +240,8 @@ function loadState(storage: Storage): RewardWatchState {
   const stored = storage.getItem(STORAGE_KEY)
   if (stored) {
     try {
-      const parsed = JSON.parse(stored) as RewardWatchState
-      if (parsed.version === 1) return clone(parsed)
+      const parsed = parseRewardWatchState(JSON.parse(stored))
+      if (parsed) return clone(parsed)
     } catch {
       // Invalid prototype data is safely replaced by the deterministic seed.
     }

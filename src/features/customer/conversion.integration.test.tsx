@@ -114,3 +114,25 @@ test('uses the notification relationship when a booking alert query is stale', a
 
   expect(await screen.findByRole('heading', { name: /complete your reward booking/i })).toBeInTheDocument()
 })
+
+test('renders canonical inventory when duplicated booking details are malformed', async () => {
+  const repository = createRewardWatchRepository(createMemoryStorage(), { delayMs: 0 })
+  const state = await repository.getSnapshot()
+  const notification = state.notifications.find(({ id }) => id === 'notification-1')!
+  const tamperedLink = notification.deepLink
+    .replace('outbound=2026-12-18', 'outbound=not-a-date')
+    .replace('return=2026-12-25', 'return=also-not-a-date')
+    .replace('seats=2', 'seats=not-a-number')
+  const router = createAppRouter({
+    repository,
+    history: createMemoryHistory({ initialEntries: [tamperedLink] }),
+  })
+  render(<RouterProvider router={router} />)
+
+  expect(
+    await screen.findByRole('heading', { name: /complete your reward booking/i }),
+  ).toBeInTheDocument()
+  expect(screen.getByText(/fri 18 dec 2026/i)).toBeInTheDocument()
+  expect(screen.getByText(/fri 25 dec 2026/i)).toBeInTheDocument()
+  expect(screen.getByText(/2 seats/i)).toBeInTheDocument()
+})
