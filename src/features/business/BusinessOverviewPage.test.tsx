@@ -9,7 +9,20 @@ import { createMemoryStorage } from '../../test/memoryStorage'
 
 describe('business overview', () => {
   test('shows exact executive metrics and demand intelligence', async () => {
-    const repository = createRewardWatchRepository(createMemoryStorage(), { delayMs: 20 })
+    const baseRepository = createRewardWatchRepository(createMemoryStorage(), {
+      delayMs: 0,
+    })
+    let releaseLoad: () => void = () => undefined
+    const loadGate = new Promise<void>((resolve) => {
+      releaseLoad = resolve
+    })
+    const repository: RewardWatchRepository = {
+      ...baseRepository,
+      async getSnapshot() {
+        await loadGate
+        return baseRepository.getSnapshot()
+      },
+    }
     const router = createAppRouter({
       repository,
       history: createMemoryHistory({ initialEntries: ['/business'] }),
@@ -17,6 +30,7 @@ describe('business overview', () => {
     render(<RouterProvider router={router} />)
 
     expect(await screen.findByTestId('tailfin-loader-business-overview')).toBeInTheDocument()
+    releaseLoad()
     expect(await screen.findByRole('heading', { name: /reward seat watch intelligence/i })).toBeInTheDocument()
 
     expect(metric('Total alerts')).toHaveTextContent('20')
