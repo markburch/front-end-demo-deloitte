@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createSeedState } from '../domain/seed'
-import type { AlertDraft, BookingDraft } from '../domain/types'
+import type { AlertDraft, BookingDraft, RewardWatchState } from '../domain/types'
 import { createMemoryStorage } from '../test/memoryStorage'
 import { createRewardWatchRepository } from './rewardWatchRepository'
 
@@ -166,6 +166,23 @@ describe('rewardWatchRepository', () => {
     expect(JSON.parse(storage.getItem('reward-seat-watch:v1') ?? '{}')).toEqual(
       createSeedState(),
     )
+  })
+
+  it.each([
+    ['calendar date', (state: RewardWatchState) => {
+      state.alerts[0].outboundStart = '2026-02-31'
+    }],
+    ['timestamp', (state: RewardWatchState) => {
+      state.inventoryEvents[0].availableAt = 'not-a-timestamp'
+    }],
+  ])('replaces stored state with an invalid %s', async (_label, corrupt) => {
+    const corrupted = createSeedState()
+    corrupt(corrupted)
+    storage.setItem('reward-seat-watch:v1', JSON.stringify(corrupted))
+
+    const repository = createRewardWatchRepository(storage, { delayMs: 0 })
+
+    expect(await repository.getSnapshot()).toEqual(createSeedState())
   })
 
   it('rejects ineligible alternatives and creates linked exact-match records', async () => {

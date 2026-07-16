@@ -3,6 +3,8 @@ import { z } from 'zod'
 import type { RewardWatchState } from './types'
 
 const cabinSchema = z.enum(['Economy', 'Premium', 'Upper Class'])
+const isoDateSchema = z.string().refine(isValidIsoDate, 'Invalid ISO date')
+const isoTimestampSchema = z.string().datetime({ offset: true })
 const notificationPreferencesSchema = z
   .object({ email: z.boolean(), push: z.boolean() })
   .strict()
@@ -43,10 +45,10 @@ const alertSchema = z
     origin: z.string(),
     destination: z.string(),
     journeyType: z.enum(['one-way', 'return']),
-    outboundStart: z.string(),
-    outboundEnd: z.string(),
-    returnStart: z.string().optional(),
-    returnEnd: z.string().optional(),
+    outboundStart: isoDateSchema,
+    outboundEnd: isoDateSchema,
+    returnStart: isoDateSchema.optional(),
+    returnEnd: isoDateSchema.optional(),
     cabin: cabinSchema,
     seats: z.number().int(),
     flexibility: z
@@ -67,8 +69,8 @@ const alertSchema = z
       'Cancelled',
       'Booked',
     ]),
-    createdAt: z.string(),
-    updatedAt: z.string(),
+    createdAt: isoTimestampSchema,
+    updatedAt: isoTimestampSchema,
   })
   .strict()
 
@@ -77,13 +79,13 @@ const inventoryEventSchema = z
     id: z.string(),
     origin: z.string(),
     destination: z.string(),
-    outboundDate: z.string(),
-    returnDate: z.string().optional(),
+    outboundDate: isoDateSchema,
+    returnDate: isoDateSchema.optional(),
     cabin: cabinSchema,
     seatCount: z.number().int(),
     pointsPrice: z.number().finite(),
     taxes: z.number().finite(),
-    availableAt: z.string(),
+    availableAt: isoTimestampSchema,
   })
   .strict()
 
@@ -102,7 +104,7 @@ const matchSchema = z
     ]),
     rationale: z.string(),
     matchedSeats: z.number().int(),
-    createdAt: z.string(),
+    createdAt: isoTimestampSchema,
   })
   .strict()
 
@@ -115,7 +117,7 @@ const notificationSchema = z
     channels: z.array(z.enum(['email', 'push'])),
     deliveryState: z.enum(['delivered', 'read']),
     deepLink: z.string(),
-    createdAt: z.string(),
+    createdAt: isoTimestampSchema,
   })
   .strict()
 
@@ -129,7 +131,7 @@ const bookingSchema = z
     taxes: z.number().finite(),
     fees: z.number().finite(),
     ancillaryRevenue: z.number().finite(),
-    createdAt: z.string(),
+    createdAt: isoTimestampSchema,
   })
   .strict()
 
@@ -137,7 +139,7 @@ const rewardWatchStateSchema = z
   .object({
     version: z.literal(1),
     nextId: z.number().int(),
-    today: z.string(),
+    today: isoDateSchema,
     currentMemberId: z.string(),
     members: z.array(memberSchema),
     airports: z.array(airportSchema),
@@ -152,4 +154,11 @@ const rewardWatchStateSchema = z
 export function parseRewardWatchState(value: unknown): RewardWatchState | null {
   const result = rewardWatchStateSchema.safeParse(value)
   return result.success ? result.data : null
+}
+
+function isValidIsoDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+
+  const date = new Date(`${value}T00:00:00.000Z`)
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
 }
