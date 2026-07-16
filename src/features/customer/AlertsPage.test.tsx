@@ -26,6 +26,10 @@ describe('AlertsPage', () => {
     expect(await screen.findByRole('heading', { name: /red seat alert/i })).toBeInTheDocument()
     expect(screen.getByText('Flying Club')).toBeInTheDocument()
     expect(screen.getByText(/welcome back, amelia/i)).toBeInTheDocument()
+    expect(screen.getByText(/welcome back, amelia/i).parentElement).toHaveClass(
+      'flying-club-hero__inner',
+      { exact: true },
+    )
     expect(screen.getByRole('navigation', { name: /flying club account/i })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /create new alert/i })).toHaveAttribute(
       'href',

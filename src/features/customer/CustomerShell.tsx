@@ -23,11 +23,11 @@ export function CustomerShell({ children }: PropsWithChildren) {
       </header>
 
       <section className="flying-club-hero">
-        <ContainerComponent className="flying-club-hero__inner">
+        <div className="flying-club-hero__inner">
           <p>Flying Club</p>
           <h1>Red Seat Alert</h1>
           <p>Welcome back{member ? `, ${member.firstName}` : ''}. We’ll keep watch while you plan what’s next.</p>
-        </ContainerComponent>
+        </div>
       </section>
 
       <ContainerComponent className="customer-layout">
