@@ -111,6 +111,12 @@ describe('rewardWatchRepository', () => {
     await expect(repository.updateAlert(created.id, invalid)).rejects.toThrow(
       'valid alert',
     )
+    await expect(
+      repository.createAlert({ ...validDraft, outboundDate: '2026-99-99' }),
+    ).rejects.toThrow('valid alert')
+    await expect(
+      repository.updateAlert(created.id, { ...validDraft, returnDate: 'not-a-date' }),
+    ).rejects.toThrow('valid alert')
   })
 
   it('advances deterministic timestamps for mutations without new records', async () => {

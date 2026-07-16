@@ -136,6 +136,12 @@ describe('business overview', () => {
     expect(logo).toHaveAttribute('data-code', 'VS')
     expect(logo).toHaveAttribute('data-optimised', 'true')
     expect(logo).toHaveAttribute('aria-hidden', 'true')
+    expect(within(homeLink).getByText('Red Seat Alert intelligence')).toHaveClass(
+      'business-brand__title',
+    )
+    expect(within(homeLink).getByText('Commercial decision workspace')).toHaveClass(
+      'business-brand__subtitle',
+    )
 
     let clientHandled = false
     const captureNavigation = (event: MouseEvent) => {

@@ -1,4 +1,5 @@
 import type { AlertDraft } from './types'
+import { isValidIsoDate } from './stateSchema'
 
 export type AlertDraftField =
   | keyof AlertDraft
@@ -18,8 +19,11 @@ export function validateAlertDraft(
     errors.destination = 'Origin and destination airports must be different.'
   }
 
+  const hasValidOutboundDate = isValidIsoDate(draft.outboundDate)
   if (!draft.outboundDate) {
     errors.outboundDate = 'Choose an outbound date.'
+  } else if (!hasValidOutboundDate) {
+    errors.outboundDate = 'Choose a valid outbound date.'
   } else if (draft.outboundDate < today) {
     errors.outboundDate = 'Outbound travel cannot be in the past.'
   }
@@ -27,7 +31,9 @@ export function validateAlertDraft(
   if (draft.journeyType === 'return') {
     if (!draft.returnDate) {
       errors.returnDate = 'Choose a return date.'
-    } else if (draft.outboundDate && draft.returnDate < draft.outboundDate) {
+    } else if (!isValidIsoDate(draft.returnDate)) {
+      errors.returnDate = 'Choose a valid return date.'
+    } else if (hasValidOutboundDate && draft.returnDate < draft.outboundDate) {
       errors.returnDate = 'Return travel must be on or after outbound travel.'
     }
   }

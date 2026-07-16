@@ -50,14 +50,14 @@
   border-left: 0.0625rem solid #777079;
 }
 
-.business-brand strong {
+.business-brand__title {
   color: #fff;
   font-size: 0.82rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.business-brand small {
+.business-brand__subtitle {
   color: #d2cbd3;
   font-size: 0.72rem;
 }
@@ -812,7 +812,7 @@
     width: 3rem;
   }
 
-  .business-brand small {
+  .business-brand__subtitle {
     display: none;
   }
 

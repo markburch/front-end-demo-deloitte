@@ -19,8 +19,8 @@ export function BusinessShell({ children }: PropsWithChildren) {
               testId="business-carrier-logo"
             />
             <span className="business-brand__copy">
-              <strong>Red Seat Alert intelligence</strong>
-              <small>Commercial decision workspace</small>
+              <strong className="business-brand__title">Red Seat Alert intelligence</strong>
+              <small className="business-brand__subtitle">Commercial decision workspace</small>
             </span>
           </Link>
           <Link className="business-header__customer-link" to="/">Customer experience</Link>

@@ -49,6 +49,8 @@ describe('validateAlertDraft', () => {
 
   it.each([
     ['identical airports', { destination: 'LHR' }, 'destination'],
+    ['invalid outbound date', { outboundDate: '2026-99-99' }, 'outboundDate'],
+    ['invalid return date', { returnDate: 'not-a-date' }, 'returnDate'],
     ['past outbound travel', { outboundDate: '2026-07-14' }, 'outboundDate'],
     ['return before outbound travel', { returnDate: '2026-10-09' }, 'returnDate'],
     ['no seats', { seats: 0 }, 'seats'],

@@ -154,7 +154,7 @@ export function parseRewardWatchState(value: unknown): RewardWatchState | null {
   return result.success ? result.data : null
 }
 
-function isValidIsoDate(value: string): boolean {
+export function isValidIsoDate(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
 
   const date = new Date(`${value}T00:00:00.000Z`)
